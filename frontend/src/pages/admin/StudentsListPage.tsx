@@ -1,18 +1,23 @@
 import { Suspense, use, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { fetchAdminStudents } from '../../api/admin'
+import { deleteStudent, fetchAdminStudents } from '../../api/admin'
 import type { User } from '../../api/auth'
 import { useSortableData } from '../../hooks/useSortableData'
 import SortableHeader from '../../components/SortableHeader'
 import styles from './AdminListPage.module.css'
 import TopBar from '../../components/TopBar'
+import ConfirmDialog from '../../components/ConfirmDialog'
 
 type StudentColumn = 'last_name' | 'first_name' | 'ldap_username' | 'class' | 'last_login_at'
 
 function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
-  const students = use(dataPromise)
+  const initial = use(dataPromise)
   const { t } = useTranslation()
+  const [students, setStudents] = useState(initial)
+  const [toDelete, setToDelete] = useState<User | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const { sorted, sortKey, direction, requestSort } = useSortableData<User, StudentColumn>(students, {
     last_name: s => s.last_name,
     first_name: s => s.first_name,
@@ -21,11 +26,28 @@ function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
     last_login_at: s => s.last_login_at ? new Date(s.last_login_at).getTime() : null,
   })
 
+  async function handleDelete() {
+    if (!toDelete) return
+    setBusy(true)
+    setError(null)
+    try {
+      await deleteStudent(toDelete.id)
+      setStudents(prev => prev.filter(s => s.id !== toDelete.id))
+    } catch {
+      setError(t('admin.studentDelete.error'))
+    } finally {
+      setBusy(false)
+      setToDelete(null)
+    }
+  }
+
   if (students.length === 0) {
     return <p className={styles.empty}>{t('admin.noData')}</p>
   }
 
   return (
+    <>
+    {error && <p role="alert" className={styles.empty}>{error}</p>}
     <table className={styles.table}>
       <thead>
         <tr>
@@ -34,6 +56,7 @@ function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
           <SortableHeader className={styles.sortableTh} label={t('admin.columns.ldapUsername')} sortKey="ldap_username" activeKey={sortKey} direction={direction} onSort={requestSort} />
           <SortableHeader className={styles.sortableTh} label={t('admin.columns.class')} sortKey="class" activeKey={sortKey} direction={direction} onSort={requestSort} />
           <SortableHeader className={styles.sortableTh} label={t('admin.columns.lastLogin')} sortKey="last_login_at" activeKey={sortKey} direction={direction} onSort={requestSort} />
+          <th />
         </tr>
       </thead>
       <tbody>
@@ -44,10 +67,28 @@ function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
             <td>{s.ldap_username ?? '—'}</td>
             <td>{s.class ?? '—'}</td>
             <td>{s.last_login_at ? new Date(s.last_login_at).toLocaleString() : t('admin.columns.neverLoggedIn')}</td>
+            <td>
+              <button className={styles.deleteBtn} onClick={() => setToDelete(s)}>
+                {t('admin.studentDelete.deleteButton')}
+              </button>
+            </td>
           </tr>
         ))}
       </tbody>
     </table>
+    {toDelete && (
+      <ConfirmDialog
+        title={t('admin.studentDelete.dialogTitle', { name: toDelete.name })}
+        description={t('admin.studentDelete.dialogDesc')}
+        warning={t('admin.studentDelete.dialogWarning')}
+        cancelLabel={t('admin.phase.cancel')}
+        confirmLabel={busy ? t('admin.studentDelete.deleting') : t('admin.studentDelete.confirm')}
+        busy={busy}
+        onCancel={() => setToDelete(null)}
+        onConfirm={handleDelete}
+      />
+    )}
+    </>
   )
 }
 

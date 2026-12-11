@@ -197,6 +197,15 @@ export default {
   },
   admin: {
     studentsOverview: 'Élèves',
+    studentDelete: {
+      deleteButton: 'Supprimer',
+      dialogTitle: 'Supprimer {{name}} ?',
+      dialogDesc: 'Le compte et toutes les sélections de cet élève seront supprimés définitivement.',
+      dialogWarning: 'Cette action est irréversible.',
+      confirm: 'Supprimer définitivement',
+      deleting: 'Suppression…',
+      error: "Impossible de supprimer l'élève.",
+    },
     consultantsOverview: 'Intervenants',
     consultantsSummary_one: '{{count}} intervenant, dont {{confirmed}} confirmé(s)',
     consultantsSummary_other: '{{count}} intervenants, dont {{confirmed}} confirmé(s)',

@@ -119,6 +119,31 @@ class AdminControllerTest extends TestCase
         $this->assertDatabaseMissing('users', ['id' => $consultant->id]);
     }
 
+    public function test_admin_can_delete_a_student_and_its_tokens(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        $student->createToken('student-token', ['role:student']);
+
+        $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/students/{$student->id}")->assertOk();
+
+        $this->assertDatabaseMissing('users', ['id' => $student->id]);
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+    }
+
+    public function test_student_delete_endpoint_does_not_delete_other_roles_or_allow_non_admins(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $consultant = User::factory()->create(['role' => User::ROLE_CONSULTANT]);
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/students/{$consultant->id}")->assertNotFound();
+        $this->actingAs($student, 'sanctum')->deleteJson("/api/admin/students/{$student->id}")->assertForbidden();
+
+        $this->assertDatabaseHas('users', ['id' => $consultant->id]);
+        $this->assertDatabaseHas('users', ['id' => $student->id]);
+    }
+
     public function test_non_admin_cannot_delete_a_consultant(): void
     {
         $student = User::factory()->create(['role' => User::ROLE_STUDENT]);

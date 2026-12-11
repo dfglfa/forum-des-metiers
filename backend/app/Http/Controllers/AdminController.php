@@ -18,6 +18,20 @@ class AdminController extends Controller
         );
     }
 
+    public function destroyStudent(int $id): JsonResponse
+    {
+        // Tag preferences and schedules are removed by the foreign keys' cascade; tokens by Sanctum's
+        // morph relation below, so a deleted student is logged out immediately.
+        $student = User::where('role', User::ROLE_STUDENT)->findOrFail($id);
+
+        DB::transaction(function () use ($student) {
+            $student->tokens()->delete();
+            $student->delete();
+        });
+
+        return response()->json(['message' => 'ok']);
+    }
+
     public function tags(): JsonResponse
     {
         return response()->json(

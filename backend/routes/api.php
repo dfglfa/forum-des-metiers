@@ -88,6 +88,7 @@ Route::prefix('consultant')->middleware('auth:sanctum')->group(function () {
 // Admin-only endpoints
 Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group(function () {
     Route::get('students', [AdminController::class, 'students']);
+    Route::delete('students/{id}', [AdminController::class, 'destroyStudent']);
     Route::post('students/import', [AdminStudentImportController::class, 'import']);
     Route::get('consultants', [AdminController::class, 'consultants']);
     Route::get('consultants/export', AdminConsultantExportController::class);

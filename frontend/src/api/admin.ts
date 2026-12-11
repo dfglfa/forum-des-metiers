@@ -126,6 +126,10 @@ export async function setConsultantTag(consultantId: number, tagId: number): Pro
   return data
 }
 
+export async function deleteStudent(id: number): Promise<void> {
+  await client.delete(`/admin/students/${id}`)
+}
+
 export async function deleteConsultant(id: number): Promise<void> {
   await client.delete(`/admin/consultants/${id}`)
 }
