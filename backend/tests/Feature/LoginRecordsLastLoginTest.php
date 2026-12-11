@@ -22,6 +22,7 @@ class LoginRecordsLastLoginTest extends TestCase
 
     public function test_student_ldap_login_records_last_login_at(): void
     {
+        User::factory()->create(['role' => User::ROLE_STUDENT, 'ldap_username' => 'jdoe']);
         $fake = DirectoryFake::setup();
         $dn = $this->fakeLdapUser($fake->getLdapConnection(), 'jdoe');
         $fake->getLdapConnection()->expect(

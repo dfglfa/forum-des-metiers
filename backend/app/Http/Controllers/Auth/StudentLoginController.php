@@ -83,24 +83,21 @@ class StudentLoginController extends Controller
 
     private function completeLdapLogin(string $username, array $ldapUser): JsonResponse
     {
-        $user = User::firstOrCreate(
-            ['ldap_username' => $username],
-            [
-                'name' => $ldapUser['displayname'] ?? $ldapUser['cn'] ?? $username,
-                'first_name' => $ldapUser['givenname'] ?? null,
-                'last_name' => $ldapUser['sn'] ?? null,
-                'email' => $ldapUser['mail'] ?? null,
-                'role' => User::ROLE_STUDENT,
-                'password' => null,
-                'email_verified_at' => now(),
-            ]
-        );
+        // LDAP only proves the password is right — it must never grant access on its own. Students
+        // have to be provisioned beforehand (admin import), so a missing record means no access.
+        $user = User::where('ldap_username', $username)->first();
 
         // Hard invariant: admin accounts must never be authenticated via LDAP, even if a row somehow
         // matched (e.g. an ldap_username set on an admin through some future/other code path).
-        if ($user->isAdmin()) {
+        if ($user?->isAdmin()) {
             throw ValidationException::withMessages([
                 'username' => [__('messages.admin_must_use_email_login')],
+            ]);
+        }
+
+        if (! $user || $user->role !== User::ROLE_STUDENT) {
+            throw ValidationException::withMessages([
+                'username' => [__('messages.no_access')],
             ]);
         }
 

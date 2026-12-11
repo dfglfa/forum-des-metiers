@@ -24,6 +24,8 @@ class LdapLoginControllerTest extends TestCase
 
     public function test_student_can_log_in_via_ldap_with_the_correct_password(): void
     {
+        User::factory()->create(['role' => User::ROLE_STUDENT, 'ldap_username' => 'jdoe']);
+
         $fake = DirectoryFake::setup();
         $dn = $this->fakeLdapUser($fake->getLdapConnection(), 'jdoe');
 
@@ -37,7 +39,56 @@ class LdapLoginControllerTest extends TestCase
         ]);
 
         $response->assertOk();
-        $this->assertSame(User::ROLE_STUDENT, User::where('ldap_username', 'jdoe')->first()->role);
+    }
+
+    public function test_ldap_student_without_a_user_record_is_not_created_and_cannot_log_in(): void
+    {
+        $fake = DirectoryFake::setup();
+        $dn = $this->fakeLdapUser($fake->getLdapConnection(), 'stranger');
+
+        $fake->getLdapConnection()->expect(
+            LdapFake::operation('bind')->with($dn, 'correct-password')->andReturnResponse()
+        );
+
+        $this->postJson('/api/auth/student/login', ['username' => 'stranger', 'password' => 'correct-password'])
+            ->assertStatus(422);
+
+        $this->assertDatabaseMissing('users', ['ldap_username' => 'stranger']);
+    }
+
+    public function test_ldap_consultant_without_a_user_record_is_not_created_and_cannot_log_in(): void
+    {
+        AppSetting::set('ldap_consultants', 'true');
+
+        $fake = DirectoryFake::setup();
+        $dn = $this->fakeLdapUser($fake->getLdapConnection(), 'stranger', ['mail' => ['x@example.com']]);
+
+        $fake->getLdapConnection()->expect(
+            LdapFake::operation('bind')->with($dn, 'correct-password')->andReturnResponse()
+        );
+
+        $this->postJson('/api/auth/consultant/login', ['username' => 'stranger', 'password' => 'correct-password'])
+            ->assertStatus(422);
+
+        $this->assertDatabaseMissing('users', ['ldap_username' => 'stranger']);
+    }
+
+    public function test_ldap_consultant_is_linked_to_a_registered_consultant_by_email(): void
+    {
+        AppSetting::set('ldap_consultants', 'true');
+        $consultant = User::factory()->create(['role' => User::ROLE_CONSULTANT, 'email' => 'js@example.com', 'ldap_username' => null]);
+
+        $fake = DirectoryFake::setup();
+        $dn = $this->fakeLdapUser($fake->getLdapConnection(), 'jsmith', ['mail' => ['js@example.com']]);
+
+        $fake->getLdapConnection()->expect(
+            LdapFake::operation('bind')->with($dn, 'correct-password')->andReturnResponse()
+        );
+
+        $this->postJson('/api/auth/consultant/login', ['username' => 'jsmith', 'password' => 'correct-password'])
+            ->assertOk();
+
+        $this->assertSame('jsmith', $consultant->fresh()->ldap_username);
     }
 
     public function test_student_login_via_ldap_rejects_a_wrong_password(): void
@@ -77,6 +128,7 @@ class LdapLoginControllerTest extends TestCase
     public function test_consultant_can_log_in_via_ldap_with_the_correct_password(): void
     {
         AppSetting::set('ldap_consultants', 'true');
+        User::factory()->create(['role' => User::ROLE_CONSULTANT, 'ldap_username' => 'jsmith']);
 
         $fake = DirectoryFake::setup();
         $dn = $this->fakeLdapUser($fake->getLdapConnection(), 'jsmith');

@@ -96,35 +96,37 @@ class ConsultantLoginController extends Controller
             ]);
         }
 
-        $user = User::firstOrCreate(
-            ['ldap_username' => $username],
-            [
-                'name' => $ldapUser['displayname'] ?? $ldapUser['cn'] ?? $username,
-                'email' => $ldapUser['mail'] ?? null,
-                'role' => User::ROLE_CONSULTANT,
-                'password' => null,
-                'email_verified_at' => now(),
-            ]
-        );
+        // LDAP only proves the password is right — it must never grant access on its own. The user
+        // needs an existing record: either already linked via ldap_username, or a consultant who
+        // registered with the same e-mail address as in the directory (then the link is stored).
+        $user = User::where('ldap_username', $username)->first();
+
+        if (! $user && ! empty($ldapUser['mail'])) {
+            $user = User::where('role', User::ROLE_CONSULTANT)
+                ->whereNull('ldap_username')
+                ->where('email', $ldapUser['mail'])
+                ->first();
+            $user?->forceFill(['ldap_username' => $username]);
+        }
 
         // Hard invariant: admin accounts must never be authenticated via LDAP, even if a row somehow
         // matched (e.g. an ldap_username set on an admin through some future/other code path).
-        if ($user->isAdmin()) {
+        if ($user?->isAdmin()) {
             throw ValidationException::withMessages([
                 'username' => [__('messages.admin_must_use_email_login')],
             ]);
         }
 
-        if (! $user->isConsultant()) {
+        if (! $user || ! $user->isConsultant()) {
             throw ValidationException::withMessages([
-                'username' => [__('messages.consultant_login_only')],
+                'username' => [__('messages.no_access')],
             ]);
         }
 
         $user->update([
             'name' => $ldapUser['displayname'] ?? $ldapUser['cn'] ?? $username,
             'email' => $ldapUser['mail'] ?? $user->email,
-        ]);
+        ]); // also persists a freshly linked ldap_username
         $user->recordLogin();
 
         $token = $user->createToken('consultant-token', ['role:consultant'])->plainTextToken;

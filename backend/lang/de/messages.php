@@ -15,6 +15,7 @@ return [
     'consultant_login_only' => 'Dieser Login ist nur für Referenten.',
     'logged_out' => 'Abgemeldet.',
     'verify_email_before_login' => 'Bitte bestätige deine E-Mail-Adresse, bevor du dich anmeldest.',
+    'no_access' => 'Für diesen Benutzer ist kein Zugang eingerichtet.',
     'admin_must_use_email_login' => 'Administratorkonten müssen sich mit E-Mail-Adresse und Passwort anmelden.',
     'password_reset_email_sent' => 'E-Mail zum Zurücksetzen des Passworts gesendet.',
     'verification_email_sent' => 'Bestätigungs-E-Mail gesendet.',

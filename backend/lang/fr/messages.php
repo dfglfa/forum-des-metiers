@@ -15,6 +15,7 @@ return [
     'consultant_login_only' => 'Cette connexion est réservée aux intervenants.',
     'logged_out' => 'Déconnecté.',
     'verify_email_before_login' => 'Veuillez confirmer votre adresse e-mail avant de vous connecter.',
+    'no_access' => 'Aucun accès n\'a été configuré pour cet utilisateur.',
     'admin_must_use_email_login' => 'Les comptes administrateur doivent se connecter avec une adresse e-mail et un mot de passe.',
     'password_reset_email_sent' => 'E-mail de réinitialisation du mot de passe envoyé.',
     'verification_email_sent' => 'E-mail de confirmation envoyé.',
