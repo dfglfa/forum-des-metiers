@@ -433,16 +433,16 @@ function EventPageContent({
       <EventTitleForm config={config} />
 
       <hr className={dashboardStyles.phaseDivider} />
-      <span className={dashboardStyles.phaseLabel}>{t('admin.phaseDates.overview')}</span>
-      <PhaseDatesForm config={config} />
-
-      <hr className={dashboardStyles.phaseDivider} />
       <span className={dashboardStyles.phaseLabel}>{t('admin.eventLogoOverview')}</span>
       <EventLogoForm config={config} />
 
       <hr className={dashboardStyles.phaseDivider} />
       <span className={dashboardStyles.phaseLabel}>{t('admin.ldapStudents.overview')}</span>
       <LdapStudentsToggle config={config} />
+
+      <hr className={dashboardStyles.phaseDivider} />
+      <span className={dashboardStyles.phaseLabel}>{t('admin.phaseDates.overview')}</span>
+      <PhaseDatesForm config={config} />
 
       <hr className={dashboardStyles.phaseDivider} />
       <PhaseSwitcher config={config} />
