@@ -52,6 +52,9 @@ export default {
     useLdapInstead: 'Stattdessen mit Benutzername anmelden',
     forgotPassword: 'Passwort vergessen?',
   },
+  guestLogin: {
+    title: 'Gastzugang',
+  },
   adminLogin: {
     title: 'Admin-Anmeldung',
   },
@@ -374,6 +377,18 @@ export default {
       durationUntil: 'bis {{date}}',
       durationRange: '{{start}} - {{end}}',
       durationFrom: 'ab {{date}}',
+    },
+    guestAccess: {
+      overview: 'Gastzugang',
+      loginUrl: 'Login-Seite für Gäste:',
+      passwordSet: 'Ein Gast-Passwort ist gesetzt.',
+      passwordNotSet: 'Noch kein Gast-Passwort gesetzt — der Gastzugang ist nicht nutzbar.',
+      fieldPassword: 'Neues Gast-Passwort',
+      hint: 'Mindestens 8 Zeichen. Beim Ändern werden bereits angemeldete Gäste abgemeldet.',
+      submit: 'Passwort speichern',
+      submitting: 'Wird gespeichert…',
+      success: 'Gast-Passwort gespeichert.',
+      errorGeneric: 'Das Gast-Passwort konnte nicht gespeichert werden.',
     },
     ldapStudents: {
       overview: 'Anmeldung für Schüler',

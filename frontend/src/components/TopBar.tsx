@@ -11,8 +11,9 @@ export default function TopBar({ backTo, backLabel }: { backTo?: string; backLab
   const navigate = useNavigate()
 
   async function handleLogout() {
+    const loginPath = user?.role === 'guest' ? '/gast' : '/login'
     await logout()
-    navigate('/login')
+    navigate(loginPath)
   }
 
   return (

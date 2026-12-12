@@ -52,6 +52,9 @@ export default {
     useLdapInstead: "Se connecter avec un nom d'utilisateur à la place",
     forgotPassword: 'Mot de passe oublié ?',
   },
+  guestLogin: {
+    title: 'Accès invité',
+  },
   adminLogin: {
     title: 'Connexion administrateur',
   },
@@ -374,6 +377,18 @@ export default {
       durationUntil: "jusqu'au {{date}}",
       durationRange: '{{start}} - {{end}}',
       durationFrom: 'à partir du {{date}}',
+    },
+    guestAccess: {
+      overview: 'Accès invité',
+      loginUrl: 'Page de connexion des invités :',
+      passwordSet: 'Un mot de passe invité est défini.',
+      passwordNotSet: 'Aucun mot de passe invité défini — l’accès invité est inutilisable.',
+      fieldPassword: 'Nouveau mot de passe invité',
+      hint: '8 caractères minimum. Un changement déconnecte les invités déjà connectés.',
+      submit: 'Enregistrer le mot de passe',
+      submitting: 'Enregistrement…',
+      success: 'Mot de passe invité enregistré.',
+      errorGeneric: 'Impossible d’enregistrer le mot de passe invité.',
     },
     ldapStudents: {
       overview: 'Connexion des élèves',

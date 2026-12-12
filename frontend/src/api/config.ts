@@ -48,6 +48,15 @@ export async function setLdapStudents(enabled: boolean): Promise<void> {
   await client.post('/admin/ldap-students', { ldap_students: enabled })
 }
 
+export async function fetchGuestAccess(): Promise<{ password_set: boolean }> {
+  const { data } = await client.get('/admin/guest-access')
+  return data
+}
+
+export async function setGuestPassword(password: string): Promise<void> {
+  await client.post('/admin/guest-access', { password })
+}
+
 export async function setEventTitle(eventTitle: EventTitle): Promise<void> {
   await client.post('/admin/event-title', eventTitle)
 }

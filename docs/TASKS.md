@@ -2903,3 +2903,20 @@ Salutations are still stored with their German canonical values (`Herr`, `Frau D
 - `ConsultantSessionPage.tsx`: removed the "Mein Vortrag"/"Ma session" `<h1>`, the title and short-description fields (form and read-only view) and the sentence "Wähle mindestens ein Zeitfenster aus" (`session.sectionSlotsHint` deleted from DE/FR). The assigned tag and the room/slot sections remain. `DashboardPage.tsx` no longer renders the "Mein Vortrag" heading above the speaker's session section (the tab label on the student-side expanded talk is unchanged).
 - `updateConsultantSession()` (`api/session.ts`) now only sends `selected_slots`.
 - Backend: `ConsultantSessionController::update` accepts `title`/`description` only optionally (`sometimes`). Since `topics.title` is NOT NULL, a topic created without a title gets the speaker's name as title; an existing title is kept. Test `test_consultant_can_save_slots_without_title_or_description` added.
+
+---
+
+## Guest access (read-only, password only) ✅
+
+One shared guest account that can only view the speaker directory (same page and detail overlay as students).
+
+| Change | Details |
+|---|---|
+| Migration `..._add_guest_role_to_users_table` | Adds the `guest` role (rewrites the check constraint on Postgres). |
+| `RestrictGuest` middleware | Deny by default: a guest gets 403 on every `auth:sanctum` route except the directory, `auth/guest/me` and `auth/guest/logout`. |
+| `POST /api/auth/guest/login` | Password only; throttled to 20 requests per minute. |
+| `GET/POST /api/admin/guest-access` | Whether a password is set / set it (min. 8 characters). Creates the single guest user on first use; a change revokes all guest tokens. |
+| Frontend | Login page at `/gast`; "Gastzugang" card under "Veranstaltung"; guests are redirected from all other logged-in pages to `/consultants`. |
+| Tests | `tests/Feature/GuestAccessTest.php` |
+
+**Deployment:** run `php artisan migrate`.

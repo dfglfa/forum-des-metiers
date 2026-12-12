@@ -6,6 +6,7 @@ use App\Http\Controllers\AdminEventDetailsController;
 use App\Http\Controllers\AdminEventTextsController;
 use App\Http\Controllers\AdminEventTitleController;
 use App\Http\Controllers\AdminGraduationYearRangeController;
+use App\Http\Controllers\AdminGuestAccessController;
 use App\Http\Controllers\AdminEventLogoController;
 use App\Http\Controllers\AdminInviteController;
 use App\Http\Controllers\AdminLdapStudentsController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\AdminTopicController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\GuestLoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResendVerificationController;
 use App\Http\Controllers\Auth\VerifyEmailController;
@@ -65,6 +67,16 @@ Route::prefix('auth/admin')->group(function () {
     });
 });
 
+// Guest auth (password only — there is exactly one guest account). What a guest may call once
+// logged in is allow-listed in the RestrictGuest middleware.
+Route::prefix('auth/guest')->group(function () {
+    Route::post('login', [GuestLoginController::class, 'login'])->middleware('throttle:20,1');
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('logout', [GuestLoginController::class, 'logout']);
+        Route::get('me', [GuestLoginController::class, 'me']);
+    });
+});
+
 // Consultant auth (email + password, or LDAP when ldap_consultants=true)
 Route::prefix('auth/consultant')->group(function () {
     Route::post('login', [ConsultantLoginController::class, 'login']);
@@ -74,7 +86,8 @@ Route::prefix('auth/consultant')->group(function () {
     });
 });
 
-// Speaker directory (name, picture, graduation year) — visible to every logged-in consultant and student
+// Speaker directory (name, picture, graduation year) — visible to every logged-in consultant, student
+// and the guest
 Route::get('consultant-directory', [ConsultantDirectoryController::class, 'index'])->middleware('auth:sanctum');
 
 // Consultant profile (view + update, including photo upload)
@@ -100,6 +113,8 @@ Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group
     Route::get('tags', [AdminController::class, 'tags']);
     Route::post('phase', [AdminPhaseController::class, 'update']);
     Route::post('ldap-students', [AdminLdapStudentsController::class, 'update']);
+    Route::get('guest-access', [AdminGuestAccessController::class, 'show']);
+    Route::post('guest-access', [AdminGuestAccessController::class, 'update']);
     Route::post('phase-dates', [AdminPhaseDatesController::class, 'update']);
     Route::post('event-title', [AdminEventTitleController::class, 'update']);
     Route::post('event-texts', [AdminEventTextsController::class, 'update']);

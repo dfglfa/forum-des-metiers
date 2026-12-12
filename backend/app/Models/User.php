@@ -26,6 +26,8 @@ class User extends Authenticatable implements MustVerifyEmail
     const ROLE_ADMIN = 'admin';
     const ROLE_CONSULTANT = 'consultant';
     const ROLE_STUDENT = 'student';
+    /** The one shared read-only account; may only see the speaker directory (see RestrictGuest). */
+    const ROLE_GUEST = 'guest';
 
     protected function casts(): array
     {
@@ -60,6 +62,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isStudent(): bool
     {
         return $this->role === self::ROLE_STUDENT;
+    }
+
+    public function isGuest(): bool
+    {
+        return $this->role === self::ROLE_GUEST;
     }
 
     protected function name(): Attribute

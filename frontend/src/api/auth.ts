@@ -6,7 +6,7 @@ export interface User {
   first_name: string | null
   last_name: string | null
   email: string | null
-  role: 'admin' | 'consultant' | 'student'
+  role: 'admin' | 'consultant' | 'student' | 'guest'
   ldap_username: string | null
   class: string | null
   language: 'de' | 'fr' | null
@@ -29,6 +29,11 @@ export async function loginStudent(identifier: string, password: string): Promis
 
 export async function loginAdmin(email: string, password: string): Promise<{ token: string; user: User }> {
   const { data } = await client.post('/auth/admin/login', { email, password })
+  return data
+}
+
+export async function loginGuest(password: string): Promise<{ token: string; user: User }> {
+  const { data } = await client.post('/auth/guest/login', { password })
   return data
 }
 
@@ -66,13 +71,11 @@ export async function forgotPassword(email: string): Promise<void> {
   await client.post('/auth/consultant/forgot-password', { email })
 }
 
-export async function logout(role: 'consultant' | 'student' | 'admin'): Promise<void> {
-  const endpoint = role === 'student' ? '/auth/student/logout' : role === 'admin' ? '/auth/admin/logout' : '/auth/consultant/logout'
-  await client.post(endpoint)
+export async function logout(role: User['role']): Promise<void> {
+  await client.post(`/auth/${role}/logout`)
 }
 
-export async function getMe(role: 'consultant' | 'student' | 'admin'): Promise<User> {
-  const endpoint = role === 'student' ? '/auth/student/me' : role === 'admin' ? '/auth/admin/me' : '/auth/consultant/me'
-  const { data } = await client.get(endpoint)
+export async function getMe(role: User['role']): Promise<User> {
+  const { data } = await client.get(`/auth/${role}/me`)
   return data
 }

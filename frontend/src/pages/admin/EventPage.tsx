@@ -1,6 +1,6 @@
 import { Suspense, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchConfig, removeEventLogo, setEventDetails, setEventLogo, setEventTitle, setLdapStudents, setPhase, setPhaseDates } from '../../api/config'
+import { fetchConfig, fetchGuestAccess, removeEventLogo, setEventDetails, setEventLogo, setEventTitle, setGuestPassword, setLdapStudents, setPhase, setPhaseDates } from '../../api/config'
 import type { AppConfig, Phase } from '../../api/config'
 import { useEventTitle } from '../../contexts/EventTitleContext'
 import { formatPhaseDate } from '../../utils/formatPhaseDate'
@@ -326,6 +326,70 @@ function LdapStudentsToggle({ config }: { config: AppConfig }) {
   )
 }
 
+function GuestAccessForm({ accessPromise }: { accessPromise: ReturnType<typeof fetchGuestAccess> }) {
+  const { t } = useTranslation()
+  const [passwordSet, setPasswordSet] = useState(use(accessPromise).password_set)
+  const [password, setPassword] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const loginUrl = `${window.location.origin}/gast`
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setSuccess(false)
+    setError(null)
+    try {
+      await setGuestPassword(password)
+      setPassword('')
+      setPasswordSet(true)
+      setSuccess(true)
+    } catch (err: unknown) {
+      const anyErr = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } }
+      const msg = anyErr?.response?.data?.errors
+        ? Object.values(anyErr.response.data.errors).flat().join(' ')
+        : anyErr?.response?.data?.message ?? t('admin.guestAccess.errorGeneric')
+      setError(msg)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={formStyles.formCard}>
+      <form onSubmit={handleSubmit} className={formStyles.form}>
+        <span className={formStyles.hint}>
+          {t('admin.guestAccess.loginUrl')} <a href={loginUrl} target="_blank" rel="noreferrer">{loginUrl}</a>
+        </span>
+        <span className={formStyles.hint}>
+          {passwordSet ? t('admin.guestAccess.passwordSet') : t('admin.guestAccess.passwordNotSet')}
+        </span>
+        <label className={formStyles.field}>
+          <span>{t('admin.guestAccess.fieldPassword')}</span>
+          <input
+            type="password"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            autoComplete="new-password"
+            required
+            minLength={8}
+            maxLength={255}
+          />
+          <span className={formStyles.hint}>{t('admin.guestAccess.hint')}</span>
+        </label>
+
+        {error && <p className={formStyles.error}>{error}</p>}
+        {success && <p className={formStyles.success}>{t('admin.guestAccess.success')}</p>}
+
+        <button type="submit" className={formStyles.submit} disabled={busy}>
+          {busy ? t('admin.guestAccess.submitting') : t('admin.guestAccess.submit')}
+        </button>
+      </form>
+    </div>
+  )
+}
+
 function PhaseSwitcher({ config }: { config: AppConfig }) {
   const { t } = useTranslation()
   const [phase, setPhaseState] = useState<Phase>(config.current_phase)
@@ -418,8 +482,10 @@ function PhaseSwitcher({ config }: { config: AppConfig }) {
 
 function EventPageContent({
   configPromise,
+  guestAccessPromise,
 }: {
   configPromise: Promise<AppConfig>
+  guestAccessPromise: ReturnType<typeof fetchGuestAccess>
 }) {
   const config = use(configPromise)
   const { t } = useTranslation()
@@ -441,6 +507,10 @@ function EventPageContent({
       <LdapStudentsToggle config={config} />
 
       <hr className={dashboardStyles.phaseDivider} />
+      <span className={dashboardStyles.phaseLabel}>{t('admin.guestAccess.overview')}</span>
+      <GuestAccessForm accessPromise={guestAccessPromise} />
+
+      <hr className={dashboardStyles.phaseDivider} />
       <span className={dashboardStyles.phaseLabel}>{t('admin.phaseDates.overview')}</span>
       <PhaseDatesForm config={config} />
 
@@ -453,6 +523,7 @@ function EventPageContent({
 export default function EventPage() {
   const { t } = useTranslation()
   const [configPromise] = useState(() => fetchConfig())
+  const [guestAccessPromise] = useState(() => fetchGuestAccess())
 
   return (
     <div className={listStyles.page}>
@@ -460,7 +531,7 @@ export default function EventPage() {
       <main className={listStyles.main}>
         <h1 className={listStyles.title}>{t('admin.eventSection')}</h1>
         <Suspense fallback={<p className={listStyles.empty}>…</p>}>
-          <EventPageContent configPromise={configPromise} />
+          <EventPageContent configPromise={configPromise} guestAccessPromise={guestAccessPromise} />
         </Suspense>
       </main>
     </div>

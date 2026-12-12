@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { fetchConsultantDirectory } from '../api/consultantDirectory'
 import type { DirectoryConsultant } from '../api/consultantDirectory'
 import TopBar from '../components/TopBar'
+import { useAuth } from '../contexts/AuthContext'
 import styles from './ConsultantDirectoryPage.module.css'
 
 function Initials({ name }: { name: string }) {
@@ -94,10 +95,13 @@ function DirectoryList({ promise }: { promise: ReturnType<typeof fetchConsultant
 export default function ConsultantDirectoryPage() {
   const { t } = useTranslation()
   const [promise] = useState(fetchConsultantDirectory)
+  const { user } = useAuth()
 
   return (
     <div className={styles.page}>
-      <TopBar backTo="/dashboard" backLabel={t('directory.back')} />
+      {user?.role === 'guest'
+        ? <TopBar />
+        : <TopBar backTo="/dashboard" backLabel={t('directory.back')} />}
       <main className={styles.main}>
         <h1 className={styles.title}>{t('directory.title')}</h1>
         <Suspense fallback={<div>…</div>}>
