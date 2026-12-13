@@ -56,15 +56,18 @@ export async function bulkInviteSpeakers(csv: File, invitationBodyDe: string, in
   return data
 }
 
+export type SpeakerMailRecipients = 'all' | 'incomplete'
+
 export interface SpeakerMailPayload {
+  recipients: SpeakerMailRecipients
   subject_de: string
   subject_fr: string
   body_de: string
   body_fr: string
 }
 
-export async function fetchSpeakerMailRecipientCount(): Promise<number> {
-  const { data } = await client.get('/admin/speaker-mail/recipient-count')
+export async function fetchSpeakerMailRecipientCount(recipients: SpeakerMailRecipients): Promise<number> {
+  const { data } = await client.get('/admin/speaker-mail/recipient-count', { params: { recipients } })
   return data.count
 }
 

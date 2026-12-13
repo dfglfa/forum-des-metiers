@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchSpeakerMailRecipientCount, sendSpeakerMail } from '../../api/invite'
+import type { SpeakerMailRecipients } from '../../api/invite'
 import ConfirmDialog from '../../components/ConfirmDialog'
 import TopBar from '../../components/TopBar'
 import styles from './InviteSpeakerPage.module.css'
@@ -9,6 +10,7 @@ import listStyles from './AdminListPage.module.css'
 export default function SpeakerMailPage() {
   const { t } = useTranslation()
 
+  const [recipients, setRecipients] = useState<SpeakerMailRecipients>('all')
   const [subjectDe, setSubjectDe] = useState('')
   const [subjectFr, setSubjectFr] = useState('')
   const [bodyDe, setBodyDe] = useState('')
@@ -19,24 +21,36 @@ export default function SpeakerMailPage() {
   const [sentCount, setSentCount] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  function loadCount() {
-    fetchSpeakerMailRecipientCount().then(setRecipientCount).catch(() => setRecipientCount(null))
-  }
+  // Bumped after sending so the count is fetched again.
+  const [countVersion, setCountVersion] = useState(0)
 
-  useEffect(loadCount, [])
+  useEffect(() => {
+    // Ignore a late answer for the previously chosen group.
+    let stale = false
+    fetchSpeakerMailRecipientCount(recipients)
+      .then(count => { if (!stale) setRecipientCount(count) })
+      .catch(() => { if (!stale) setRecipientCount(null) })
+    return () => { stale = true }
+  }, [recipients, countVersion])
+
+  function selectRecipients(value: SpeakerMailRecipients) {
+    setRecipients(value)
+    setRecipientCount(null)
+    setSentCount(null)
+  }
 
   async function handleSend() {
     setBusy(true)
     setError(null)
     setSentCount(null)
     try {
-      const res = await sendSpeakerMail({ subject_de: subjectDe, subject_fr: subjectFr, body_de: bodyDe, body_fr: bodyFr })
+      const res = await sendSpeakerMail({ recipients, subject_de: subjectDe, subject_fr: subjectFr, body_de: bodyDe, body_fr: bodyFr })
       setSentCount(res.sent_count)
       setSubjectDe('')
       setSubjectFr('')
       setBodyDe('')
       setBodyFr('')
-      loadCount()
+      setCountVersion(v => v + 1)
     } catch (err: unknown) {
       const anyErr = err as { response?: { data?: { errors?: Record<string, string[]>; message?: string } } }
       setError(
@@ -65,6 +79,17 @@ export default function SpeakerMailPage() {
             }}
             className={styles.form}
           >
+            <label className={styles.field}>
+              <span>{t('admin.speakerMail.fieldRecipients')}</span>
+              <select value={recipients} onChange={e => selectRecipients(e.target.value as SpeakerMailRecipients)} disabled={busy}>
+                <option value="all">{t('admin.speakerMail.recipientsAll')}</option>
+                <option value="incomplete">{t('admin.speakerMail.recipientsIncomplete')}</option>
+              </select>
+              {recipients === 'incomplete' && (
+                <span className={styles.hint}>{t('admin.speakerMail.recipientsIncompleteHint')}</span>
+              )}
+            </label>
+
             <label className={styles.field}>
               <span>{t('admin.speakerMail.fieldSubjectDe')}</span>
               <input type="text" value={subjectDe} onChange={e => setSubjectDe(e.target.value)} maxLength={200} required />
@@ -100,8 +125,8 @@ export default function SpeakerMailPage() {
 
       {confirming && (
         <ConfirmDialog
-          title={t('admin.speakerMail.confirmTitle')}
-          description={t('admin.speakerMail.confirmDesc')}
+          title={t(recipients === 'incomplete' ? 'admin.speakerMail.confirmTitleIncomplete' : 'admin.speakerMail.confirmTitle')}
+          description={t(recipients === 'incomplete' ? 'admin.speakerMail.confirmDescIncomplete' : 'admin.speakerMail.confirmDesc')}
           cancelLabel={t('admin.speakerMail.cancel')}
           confirmLabel={t('admin.speakerMail.confirmButton')}
           busy={busy}

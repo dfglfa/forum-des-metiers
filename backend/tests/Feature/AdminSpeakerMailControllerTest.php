@@ -41,6 +41,49 @@ class AdminSpeakerMailControllerTest extends TestCase
             && $m->body === 'Bonjour Monsieur Dupont' && $m->mailSubject === 'Bonjour');
     }
 
+    public function test_mail_can_be_limited_to_participating_speakers_without_career_details(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $speaker = fn (string $email, array $attributes = []) => User::factory()->create(
+            ['role' => User::ROLE_CONSULTANT, 'email' => $email] + $attributes
+        );
+
+        $speaker('no-profile@example.com');
+        $speaker('empty@example.com')->consultantProfile()->create(['first_name' => 'A', 'career_path' => '  ']);
+        $speaker('career@example.com')->consultantProfile()->create(['career_path' => 'Studium']);
+        $speaker('situation@example.com')->consultantProfile()->create(['current_situation' => 'Ingenieurin']);
+        $speaker('why@example.com')->consultantProfile()->create(['why_this_career' => 'Neugier']);
+        $speaker('absent@example.com', ['is_participating' => false]);
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/admin/speaker-mail/recipient-count?recipients=incomplete')
+            ->assertOk()->assertJson(['count' => 2]);
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/admin/speaker-mail/recipient-count')
+            ->assertOk()->assertJson(['count' => 6]);
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/admin/speaker-mail', $this->payload() + ['recipients' => 'incomplete'])
+            ->assertOk()->assertJson(['sent_count' => 2]);
+
+        Mail::assertSent(SpeakerBroadcast::class, 2);
+        Mail::assertSent(SpeakerBroadcast::class, fn ($m) => $m->hasTo('no-profile@example.com'));
+        Mail::assertSent(SpeakerBroadcast::class, fn ($m) => $m->hasTo('empty@example.com'));
+    }
+
+    public function test_unknown_recipient_group_is_rejected(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin, 'sanctum')
+            ->postJson('/api/admin/speaker-mail', $this->payload() + ['recipients' => 'incompleet'])
+            ->assertUnprocessable();
+
+        Mail::assertNothingSent();
+    }
+
     public function test_non_admin_is_forbidden(): void
     {
         $consultant = User::factory()->create(['role' => User::ROLE_CONSULTANT]);
