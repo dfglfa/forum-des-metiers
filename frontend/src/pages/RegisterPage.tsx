@@ -70,6 +70,30 @@ export default function RegisterPage() {
     }
   }
 
+  if (!config.speaker_registration) {
+    const email = config.event_manager_email
+    return (
+      <div className={styles.page}>
+        <div className={styles.card}>
+          <div className={styles.topBar}>
+            <LanguageSwitcher />
+          </div>
+          <h1 className={styles.title}>{t('register.closedTitle')}</h1>
+          <p className={styles.subtitle}>{t('register.closedDesc')}</p>
+          {email && (
+            <p style={{ textAlign: 'center' }}>
+              {t('register.closedContact')} <a href={`mailto:${email}`}>{email}</a>
+            </p>
+          )}
+          <p className={styles.cardFooter}>
+            {t('register.haveAccount')}{' '}
+            <Link to="/login?tab=speaker">{t('register.signIn')}</Link>
+          </p>
+        </div>
+      </div>
+    )
+  }
+
   if (submitted) {
     return (
       <div className={styles.page}>

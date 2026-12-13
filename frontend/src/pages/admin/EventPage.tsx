@@ -1,6 +1,6 @@
 import { Suspense, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fetchConfig, fetchGuestAccess, removeEventLogo, setEventDetails, setEventLogo, setEventTitle, setGuestPassword, setLdapStudents, setPhase, setPhaseDates } from '../../api/config'
+import { fetchConfig, fetchGuestAccess, removeEventLogo, setEventDetails, setEventLogo, setEventTitle, setGuestPassword, setLdapStudents, setSpeakerRegistration, setPhase, setPhaseDates } from '../../api/config'
 import type { AppConfig, Phase } from '../../api/config'
 import { useEventTitle } from '../../contexts/EventTitleContext'
 import { formatPhaseDate } from '../../utils/formatPhaseDate'
@@ -326,6 +326,43 @@ function LdapStudentsToggle({ config }: { config: AppConfig }) {
   )
 }
 
+function SpeakerRegistrationToggle({ config }: { config: AppConfig }) {
+  const { t } = useTranslation()
+  const [enabled, setEnabled] = useState(config.speaker_registration)
+  const [busy, setBusy] = useState(false)
+  const [success, setSuccess] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function handleToggle(e: React.ChangeEvent<HTMLInputElement>) {
+    const next = e.target.checked
+    setBusy(true)
+    setSuccess(false)
+    setError(null)
+    try {
+      await setSpeakerRegistration(next)
+      setEnabled(next)
+      setSuccess(true)
+    } catch {
+      setError(t('admin.speakerRegistration.errorGeneric'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className={formStyles.formCard}>
+      <label className={styles.checkboxRow}>
+        <input type="checkbox" checked={enabled} onChange={handleToggle} disabled={busy} />
+        <span>{t('admin.speakerRegistration.label')}</span>
+      </label>
+      <span className={formStyles.hint}>{t('admin.speakerRegistration.hint')}</span>
+
+      {error && <p className={formStyles.error}>{error}</p>}
+      {success && <p className={formStyles.success}>{t('admin.speakerRegistration.success')}</p>}
+    </div>
+  )
+}
+
 function GuestAccessForm({ accessPromise }: { accessPromise: ReturnType<typeof fetchGuestAccess> }) {
   const { t } = useTranslation()
   const [passwordSet, setPasswordSet] = useState(use(accessPromise).password_set)
@@ -505,6 +542,10 @@ function EventPageContent({
       <hr className={dashboardStyles.phaseDivider} />
       <span className={dashboardStyles.phaseLabel}>{t('admin.ldapStudents.overview')}</span>
       <LdapStudentsToggle config={config} />
+
+      <hr className={dashboardStyles.phaseDivider} />
+      <span className={dashboardStyles.phaseLabel}>{t('admin.speakerRegistration.overview')}</span>
+      <SpeakerRegistrationToggle config={config} />
 
       <hr className={dashboardStyles.phaseDivider} />
       <span className={dashboardStyles.phaseLabel}>{t('admin.guestAccess.overview')}</span>

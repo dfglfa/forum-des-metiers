@@ -22,4 +22,5 @@ return [
     'verification_link_invalid_or_expired' => 'Le lien de confirmation est invalide ou expiré.',
     'verification_link_invalid' => 'Le lien de confirmation est invalide.',
     'forbidden' => 'Accès refusé.',
+    'registration_closed' => 'Les inscriptions sont actuellement fermées.',
 ];

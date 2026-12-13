@@ -14,6 +14,7 @@ use App\Http\Controllers\AdminPhaseController;
 use App\Http\Controllers\AdminPhaseDatesController;
 use App\Http\Controllers\AdminSeriesController;
 use App\Http\Controllers\AdminSlotOptionController;
+use App\Http\Controllers\AdminSpeakerRegistrationController;
 use App\Http\Controllers\AdminSpeakerMailController;
 use App\Http\Controllers\AdminStudentImportController;
 use App\Http\Controllers\AdminConsultantExportController;
@@ -113,6 +114,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group
     Route::get('tags', [AdminController::class, 'tags']);
     Route::post('phase', [AdminPhaseController::class, 'update']);
     Route::post('ldap-students', [AdminLdapStudentsController::class, 'update']);
+    Route::post('speaker-registration', [AdminSpeakerRegistrationController::class, 'update']);
     Route::get('guest-access', [AdminGuestAccessController::class, 'show']);
     Route::post('guest-access', [AdminGuestAccessController::class, 'update']);
     Route::post('phase-dates', [AdminPhaseDatesController::class, 'update']);

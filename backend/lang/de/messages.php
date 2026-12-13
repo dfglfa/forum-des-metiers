@@ -22,4 +22,5 @@ return [
     'verification_link_invalid_or_expired' => 'Der Bestätigungslink ist ungültig oder abgelaufen.',
     'verification_link_invalid' => 'Der Bestätigungslink ist ungültig.',
     'forbidden' => 'Zugriff verweigert.',
+    'registration_closed' => 'Die Registrierung ist derzeit geschlossen.',
 ];

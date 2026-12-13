@@ -20,6 +20,7 @@ export interface GraduationYearRange {
 export interface AppConfig {
   ldap_consultants: boolean
   ldap_students: boolean
+  speaker_registration: boolean
   current_phase: Phase
   max_tag_choices: number
   assigned_tags_count: number
@@ -46,6 +47,10 @@ export async function setPhase(phase: Phase): Promise<void> {
 
 export async function setLdapStudents(enabled: boolean): Promise<void> {
   await client.post('/admin/ldap-students', { ldap_students: enabled })
+}
+
+export async function setSpeakerRegistration(enabled: boolean): Promise<void> {
+  await client.post('/admin/speaker-registration', { speaker_registration: enabled })
 }
 
 export async function fetchGuestAccess(): Promise<{ password_set: boolean }> {

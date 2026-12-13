@@ -141,7 +141,7 @@ function LoginForm({ config }: { config: AppConfig }) {
         {tab === 'consultant' && (
           <p className={styles.cardFooter}>
             {t('login.invitationOnly')}{' '}
-            <Link to="/register">{t('login.selfRegisterLink')}</Link>
+            <Link to="/register">{t(config.speaker_registration ? 'login.selfRegisterLink' : 'login.registrationClosedLink')}</Link>
           </p>
         )}
       </div>

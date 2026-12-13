@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\AdminInviteController;
 use App\Http\Controllers\Controller;
 use App\Mail\NewRegistrationAdminNotice;
+use App\Models\AppSetting;
 use App\Models\ConsultantProfile;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,9 @@ class RegisterController extends Controller
      */
     public function register(Request $request): JsonResponse
     {
+        // The admin can close self-registration; invitations are unaffected.
+        abort_unless(AppSetting::getBool('speaker_registration', true), 403, __('messages.registration_closed'));
+
         $validated = $request->validate([
             'salutation' => ['required', 'string', Rule::in(AdminInviteController::SALUTATIONS)],
             'first_name' => ['required', 'string', 'max:100'],
