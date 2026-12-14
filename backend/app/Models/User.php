@@ -16,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'role', 'ldap_username', 'class', 'language', 'last_login_at', 'is_participating'])]
+#[Fillable(['name', 'first_name', 'last_name', 'email', 'password', 'role', 'ldap_username', 'class', 'language', 'last_login_at', 'last_saved_at', 'is_participating'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -34,6 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
+            'last_saved_at' => 'datetime',
             'password' => 'hashed',
             'is_participating' => 'boolean',
         ];
@@ -42,6 +43,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function recordLogin(): void
     {
         $this->update(['last_login_at' => now()]);
+    }
+
+    public function recordSave(): void
+    {
+        $this->update(['last_saved_at' => now()]);
     }
 
     public function sendEmailVerificationNotification(?string $language = null): void

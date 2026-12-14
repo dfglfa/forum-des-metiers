@@ -47,6 +47,8 @@ class ConsultantSessionController extends Controller
             $request->user()->update(['is_participating' => $validated['is_participating']]);
         }
 
+        $request->user()->recordSave();
+
         return response()->json($topic->fresh(['tag', 'timeSlots']));
     }
 }

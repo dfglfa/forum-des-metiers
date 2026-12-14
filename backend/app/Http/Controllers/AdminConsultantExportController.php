@@ -22,6 +22,7 @@ class AdminConsultantExportController extends Controller
             'Muttersprache', 'LinkedIn', 'Thema (Tag)', 'Vortragstitel', 'Kurzbeschreibung', 'Zeitfenster',
             'Laufbahn nach der Schule', 'Aktuelle Situation', 'Warum diese Laufbahn',
             'Teilnahme', 'Aktiviert', 'Einwilligung Plakat', 'Einwilligung Alumni',
+            'Zuletzt geändert',
         ];
 
         $yesNo = fn (?bool $v) => $v ? 'Ja' : 'Nein';
@@ -53,6 +54,8 @@ class AdminConsultantExportController extends Controller
                 $yesNo($c->email_verified_at !== null),
                 $yesNo($p?->consent_poster),
                 $yesNo($p?->consent_alumni_data),
+                // Year first so that sorting the text column in Excel is chronological.
+                $c->last_saved_at?->setTimezone('Europe/Berlin')->format('Y-m-d H:i'),
             ];
         })->all();
 

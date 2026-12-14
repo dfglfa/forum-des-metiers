@@ -44,6 +44,44 @@ class AdminConsultantExportTest extends TestCase
         $this->assertStringContainsString('<v>2005</v>', $sheet);
     }
 
+    public function test_export_shows_when_the_speaker_last_saved(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $consultant = User::factory()->create(['role' => User::ROLE_CONSULTANT]);
+
+        $this->travelTo('2026-12-01 08:30:00');
+        $this->actingAs($consultant, 'sanctum')
+            ->postJson('/api/consultant/profile', ['first_name' => 'Ada'])
+            ->assertOk();
+        $this->assertSame('2026-12-01 08:30:00', $consultant->fresh()->last_saved_at->toDateTimeString());
+
+        // Saving the session counts too, even the second time without any change.
+        $payload = ['is_participating' => false, 'selected_slots' => []];
+        $this->postJson('/api/consultant/session', $payload)->assertOk();
+        $this->travelTo('2026-12-03 23:15:00');
+        $this->postJson('/api/consultant/session', $payload)->assertOk();
+
+        // Admin changes don't count.
+        $this->travelTo('2026-12-10 12:00:00');
+        $this->actingAs($admin, 'sanctum')
+            ->postJson("/api/admin/consultants/{$consultant->id}/participation", ['is_participating' => true])
+            ->assertOk();
+
+        $response = $this->get('/api/admin/consultants/export')->assertOk();
+
+        $path = tempnam(sys_get_temp_dir(), 'x');
+        file_put_contents($path, $response->getContent());
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($path));
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($path);
+
+        $this->assertStringContainsString('Zuletzt geändert', $sheet);
+        // UTC is shown as German local time.
+        $this->assertStringContainsString('2026-12-04 00:15', $sheet);
+    }
+
     public function test_non_admin_cannot_export(): void
     {
         $user = User::factory()->create(['role' => User::ROLE_CONSULTANT]);

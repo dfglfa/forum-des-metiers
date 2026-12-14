@@ -83,6 +83,7 @@ class ConsultantProfileController extends Controller
             ['user_id' => $user->id],
             $data
         );
+        $user->recordSave();
 
         return response()->json($profile->fresh());
     }
