@@ -1,5 +1,5 @@
 import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { deleteConsultant, downloadConsultantsExport, fetchAdminConsultants, fetchAdminTags, setConsultantTag, updateConsultantParticipation, updateTopicTag } from '../../api/admin'
 import type { AdminConsultantListItem, AdminConsultantTopic, Tag } from '../../api/admin'
@@ -250,6 +250,7 @@ function ConsultantTable({
     : consultants,
   [consultants, query])
 
+  const location = useLocation()
   const { sorted, sortKey, direction, requestSort } = useSortableData<AdminConsultantListItem, ConsultantColumn>(filtered, {
     name: c => c.name,
     email: c => c.email,
@@ -257,7 +258,7 @@ function ConsultantTable({
     language: c => c.consultant_profile?.language ?? null,
     activated: c => c.email_verified_at ? 1 : 0,
     participating: c => c.is_participating ? 1 : 0,
-  })
+  }, { syncWithUrl: true })
 
   function handleTagChange(consultantId: number, topic: AdminConsultantTopic) {
     setConsultants(prev => prev.map(c =>
@@ -350,7 +351,7 @@ function ConsultantTable({
                 : <div className={styles.avatarPlaceholder}>👤</div>
               }
             </td>
-            <td><Link to={`/admin/consultants/${c.id}`}>{c.name}</Link></td>
+            <td><Link to={`/admin/consultants/${c.id}`} state={{ listSearch: location.search }}>{c.name}</Link></td>
             <td>{c.email ?? '—'}</td>
             <td><EditableTagCell consultantId={c.id} topic={c.topics[0]} tags={tags} onTagChange={handleTagChange} /></td>
             <td>{c.consultant_profile?.language ? t(`lang.${c.consultant_profile.language}`) : '—'}</td>

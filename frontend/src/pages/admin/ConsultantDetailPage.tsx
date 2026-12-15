@@ -1,5 +1,5 @@
 import { Suspense, use, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { fetchAdminConsultantDetail, fetchAdminTags, setConsultantTag, updateTopicTag } from '../../api/admin'
 import type { AdminConsultantDetail, AdminConsultantTopic, Tag } from '../../api/admin'
@@ -235,12 +235,13 @@ function DetailContent({
   const consultant = use(detailPromise)
   const tags = use(tagsPromise)
   const { t } = useTranslation()
+  const listSearch = (useLocation().state as { listSearch?: string } | null)?.listSearch ?? ''
   const slotGroups = buildSlotGroups(use(slotOptionsPromise), t)
   const [topic, setTopic] = useState<AdminConsultantTopic | null>(consultant.topics[0] ?? null)
 
   return (
     <div className={styles.page}>
-      <TopBar backTo="/admin/consultants" backLabel={t('admin.consultantDetail.backToList')} />
+      <TopBar backTo={`/admin/consultants${listSearch}`} backLabel={t('admin.consultantDetail.backToList')} />
       <main className={styles.main}>
         <div className={styles.titleRow}>
           <div>
