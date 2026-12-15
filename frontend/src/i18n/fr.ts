@@ -77,7 +77,8 @@ export default {
   },
   directory: {
     navLabel: 'Intervenants',
-    title: 'Intervenants',
+    title: 'Qui sera présent :',
+    hint: 'Clique sur une carte pour en savoir plus sur la personne',
     back: 'Retour',
     graduationYear: 'Bac {{year}}',
     empty: 'Aucun intervenant.',

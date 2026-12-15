@@ -77,7 +77,8 @@ export default {
   },
   directory: {
     navLabel: 'Referenten',
-    title: 'Referenten',
+    title: 'Wer alles da sein wird:',
+    hint: 'Klicke auf eine Karte, um mehr über die Person zu erfahren',
     back: 'Zurück',
     graduationYear: 'Abitur {{year}}',
     empty: 'Keine Referenten vorhanden.',

@@ -104,6 +104,7 @@ export default function ConsultantDirectoryPage() {
         : <TopBar backTo="/dashboard" backLabel={t('directory.back')} />}
       <main className={styles.main}>
         <h1 className={styles.title}>{t('directory.title')}</h1>
+        <p className={styles.hint}>{t('directory.hint')}</p>
         <Suspense fallback={<div>…</div>}>
           <DirectoryList promise={promise} />
         </Suspense>
