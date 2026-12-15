@@ -84,6 +84,8 @@ function StudentDashboard({ name, className }: { name: string; className: string
             ? <Trans i18nKey="dashboard.prepConferenceInfo" values={{ date: formatPhaseDate(config.conference_phase_start, false) }} components={{ strong: <strong /> }} />
             : t('dashboard.prepConferenceInfoUnknown')}
         </p>
+        <p className={styles.subtitle}>{t('dashboard.prepDirectoryInfo')}</p>
+        <Link to="/consultants" className={styles.primaryBtn}>{t('dashboard.prepDirectoryButton')}</Link>
       </div>
     )
   }

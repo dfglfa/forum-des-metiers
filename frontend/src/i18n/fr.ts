@@ -105,6 +105,8 @@ export default {
     prepSelectionInfoUnknown: 'Ensuite commencera la phase de sélection : tu choisiras alors tes thèmes préférés parmi tous ceux proposés.',
     prepConferenceInfo: 'À partir du <strong>{{date}}</strong> débute la phase de conférence : tu recevras ton emploi du temps personnel avec les exposés et salles qui t\'ont été attribués.',
     prepConferenceInfoUnknown: 'La phase de conférence débutera ensuite avec ton emploi du temps personnel.',
+    prepDirectoryInfo: "Tu peux déjà voir quels anciens élèves du DFG se sont inscrits au forum et t'inspirer de leurs parcours :",
+    prepDirectoryButton: "Vers la liste de tous les intervenants",
     selectTagsButton: 'Sélectionner les thèmes',
     selectTagsTitle: 'Sélectionner les thèmes',
     adminSubtitle: "Panneau d'administration",

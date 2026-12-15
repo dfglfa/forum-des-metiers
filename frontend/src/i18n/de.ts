@@ -105,6 +105,8 @@ export default {
     prepSelectionInfoUnknown: 'Danach beginnt die Auswahlphase: Dann wählst du aus allen angebotenen Themen deine Favoriten aus.',
     prepConferenceInfo: 'Ab dem <strong>{{date}}</strong> startet die Konferenzphase: Du erhältst deinen persönlichen Stundenplan mit den dir zugeteilten Vorträgen und Räumen.',
     prepConferenceInfoUnknown: 'Anschließend beginnt die Konferenzphase mit deinem persönlichen Stundenplan.',
+    prepDirectoryInfo: "Du kannst jetzt schon schauen, welche ehemaligen DFG-SchülerInnen sich für das Forum angemeldet haben, und Dich von ihren Werdegängen inspirieren lassen:",
+    prepDirectoryButton: "Zur Übersicht aller ReferentInnen",
     selectTagsButton: 'Themen auswählen',
     selectTagsTitle: 'Themen auswählen',
     adminSubtitle: 'Verwaltungspanel',
