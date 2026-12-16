@@ -7,7 +7,10 @@ use App\Models\SlotOption;
 use App\Models\Topic;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class ConsultantSessionController extends Controller
 {
@@ -20,7 +23,32 @@ class ConsultantSessionController extends Controller
 
     public function update(Request $request): JsonResponse
     {
+        try {
+            return $this->performUpdate($request);
+        } catch (ValidationException $e) {
+            Log::warning('Consultant session validation failed', [
+                'user_id' => $request->user()->id,
+                'errors' => $e->errors(),
+                'input' => $request->all(),
+            ]);
+            throw $e;
+        } catch (Throwable $e) {
+            Log::error('Consultant session update failed: '.$e->getMessage(), [
+                'user_id' => $request->user()->id,
+                'exception' => $e,
+                'input' => $request->all(),
+            ]);
+            throw $e;
+        }
+    }
+
+    private function performUpdate(Request $request): JsonResponse
+    {
         if (AppSetting::isConferencePhase()) {
+            Log::warning('Consultant session update rejected: conference phase', [
+                'user_id' => $request->user()->id,
+            ]);
+
             return response()->json(['message' => __('messages.session_locked_during_conference')], 403);
         }
 
