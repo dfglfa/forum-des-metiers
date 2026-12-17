@@ -34,6 +34,13 @@ export default {
     resending: 'Renvoi en cours…',
     resent: 'E-mail envoyé !',
   },
+  keycloak: {
+    signingIn: 'Connexion via Keycloak en cours …',
+    noAccess: 'Aucun accès élève n’est associé à ce compte Keycloak.',
+    unavailable: 'La connexion via Keycloak n’est pas configurée.',
+    failed: 'La connexion via Keycloak a échoué.',
+    toLogin: 'Vers la connexion habituelle',
+  },
   login: {
     title: 'Forum des Métiers',
     subtitle: 'Connexion',

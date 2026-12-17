@@ -8,6 +8,7 @@ import RequireAdmin from './components/RequireAdmin'
 import LoginPage from './pages/LoginPage'
 import AdminLoginPage from './pages/AdminLoginPage'
 import GuestLoginPage from './pages/GuestLoginPage'
+import KeycloakLoginPage from './pages/KeycloakLoginPage'
 import RegisterPage from './pages/RegisterPage'
 import EmailVerifiedPage from './pages/EmailVerifiedPage'
 import DashboardPage from './pages/DashboardPage'
@@ -52,6 +53,7 @@ export default function App() {
             <Route path="/login" element={<LoginPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
             <Route path="/gast" element={<GuestLoginPage />} />
+            <Route path="/keycloak" element={<KeycloakLoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/register." element={<Navigate to="/register" replace />} />
             <Route path="/email/verify/:id/:hash" element={<EmailVerifiedPage />} />

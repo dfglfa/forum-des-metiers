@@ -23,6 +23,7 @@ use App\Http\Controllers\AdminTopicController;
 use App\Http\Controllers\Auth\AcceptInvitationController;
 use App\Http\Controllers\Auth\AdminLoginController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
+use App\Http\Controllers\Auth\KeycloakLoginController;
 use App\Http\Controllers\Auth\GuestLoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\ResendVerificationController;
@@ -40,6 +41,9 @@ use App\Http\Controllers\StudentTagController;
 use App\Http\Controllers\StudentTopicController;
 use App\Http\Middleware\RequireAdmin;
 use App\Http\Middleware\RequireStudent;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 
 // Public app configuration (LDAP flags, phase, limits)
@@ -139,6 +143,16 @@ Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group
     Route::delete('tags/{tag}', [AdminTagController::class, 'destroy']);
     Route::post('topics/{topic}/tag', [AdminTopicController::class, 'updateTag']);
 });
+
+// Keycloak single sign-on (students only). These are the only API routes that use a cookie session:
+// it carries the OpenID Connect state across the round trip to Keycloak.
+Route::prefix('auth/keycloak')
+    ->middleware([EncryptCookies::class, AddQueuedCookiesToResponse::class, StartSession::class])
+    ->group(function () {
+        Route::get('redirect', [KeycloakLoginController::class, 'redirect']);
+        Route::get('callback', [KeycloakLoginController::class, 'callback']);
+        Route::post('token', [KeycloakLoginController::class, 'token']);
+    });
 
 // Student auth (via LDAP when ldap_students=true and the directory is reachable, else a local
 // password fallback)

@@ -27,6 +27,11 @@ export async function loginStudent(identifier: string, password: string): Promis
   return data
 }
 
+export async function fetchKeycloakToken(): Promise<{ token: string; user: User }> {
+  const { data } = await client.post('/auth/keycloak/token')
+  return data
+}
+
 export async function loginAdmin(email: string, password: string): Promise<{ token: string; user: User }> {
   const { data } = await client.post('/auth/admin/login', { email, password })
   return data

@@ -34,6 +34,13 @@ export default {
     resending: 'Wird gesendet…',
     resent: 'E-Mail gesendet!',
   },
+  keycloak: {
+    signingIn: 'Anmeldung über Keycloak läuft …',
+    noAccess: 'Zu diesem Keycloak-Konto gibt es keinen Schülerzugang.',
+    unavailable: 'Die Anmeldung über Keycloak ist nicht eingerichtet.',
+    failed: 'Die Anmeldung über Keycloak ist fehlgeschlagen.',
+    toLogin: 'Zur normalen Anmeldung',
+  },
   login: {
     title: 'Forum der Berufe',
     subtitle: 'Anmeldung',
