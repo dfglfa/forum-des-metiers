@@ -65,6 +65,27 @@
   transition: background 0.15s;
 }
 
+.secondaryBtn:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.spinner {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  margin-right: 0.5em;
+  vertical-align: -0.1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 .secondaryBtn:hover {
   background: #eef2ff;
 }

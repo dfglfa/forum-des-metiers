@@ -139,11 +139,10 @@ export async function updateConsultantParticipation(id: number, isParticipating:
   return data
 }
 
-/** Downloads the speaker list as .xlsx (auth header required, so fetched as a blob). */
-export async function downloadConsultantsExport(): Promise<void> {
-  const response = await client.get('/admin/consultants/export', { responseType: 'blob' })
+async function downloadBlob(path: string, fallbackName: string): Promise<void> {
+  const response = await client.get(path, { responseType: 'blob' })
   const disposition: string = response.headers['content-disposition'] ?? ''
-  const filename = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? 'referenten.xlsx'
+  const filename = /filename="?([^";]+)"?/.exec(disposition)?.[1] ?? fallbackName
   const url = URL.createObjectURL(response.data)
   const a = document.createElement('a')
   a.href = url
@@ -152,4 +151,14 @@ export async function downloadConsultantsExport(): Promise<void> {
   a.click()
   a.remove()
   URL.revokeObjectURL(url)
+}
+
+/** Downloads the speaker list as .xlsx (auth header required, so fetched as a blob). */
+export function downloadConsultantsExport(): Promise<void> {
+  return downloadBlob('/admin/consultants/export', 'referenten.xlsx')
+}
+
+/** Downloads all speaker profiles as one PDF, one A4 page per speaker. */
+export function downloadSpeakerProfilesPdf(): Promise<void> {
+  return downloadBlob('/admin/consultants/profiles-pdf', 'referenten-profile.pdf')
 }

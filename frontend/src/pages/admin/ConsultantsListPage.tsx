@@ -1,7 +1,7 @@
 import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { deleteConsultant, downloadConsultantsExport, fetchAdminConsultants, fetchAdminTags, setConsultantTag, updateConsultantParticipation, updateTopicTag } from '../../api/admin'
+import { deleteConsultant, downloadConsultantsExport, downloadSpeakerProfilesPdf, fetchAdminConsultants, fetchAdminTags, setConsultantTag, updateConsultantParticipation, updateTopicTag } from '../../api/admin'
 import type { AdminConsultantListItem, AdminConsultantTopic, Tag } from '../../api/admin'
 import { useSortableData } from '../../hooks/useSortableData'
 import SortableHeader from '../../components/SortableHeader'
@@ -376,6 +376,20 @@ export default function ConsultantsListPage() {
   const { t } = useTranslation()
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState(false)
+  const [pdfLoading, setPdfLoading] = useState(false)
+  const [pdfError, setPdfError] = useState(false)
+
+  async function handlePdf() {
+    setPdfLoading(true)
+    setPdfError(false)
+    try {
+      await downloadSpeakerProfilesPdf()
+    } catch {
+      setPdfError(true)
+    } finally {
+      setPdfLoading(false)
+    }
+  }
 
   async function handleExport() {
     setExporting(true)
@@ -405,8 +419,13 @@ export default function ConsultantsListPage() {
             <button type="button" className={styles.secondaryBtn} onClick={handleExport} disabled={exporting}>
               {exporting ? '…' : t('admin.exportSpeakers')}
             </button>
+            <button type="button" className={styles.secondaryBtn} onClick={handlePdf} disabled={pdfLoading} aria-busy={pdfLoading}>
+              {pdfLoading && <span className={styles.spinner} aria-hidden="true" />}
+              {t(pdfLoading ? 'admin.profilesPdfLoading' : 'admin.profilesPdf')}
+            </button>
           </div>
         </div>
+        {pdfError && <p className={styles.tagError} role="alert">{t('admin.profilesPdfError')}</p>}
         {exportError && <p className={styles.tagError} role="alert">{t('admin.exportSpeakersError')}</p>}
         <Suspense fallback={<p className={styles.empty}>…</p>}>
           <ConsultantTable dataPromise={dataPromise} tagsPromise={tagsPromise} />
