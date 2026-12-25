@@ -28,9 +28,11 @@ return new class extends Migration
             ->whereColumn('updated_at', '>', 'created_at')
             ->pluck('updated_at', 'user_id');
 
+        // Filtered in PHP: Postgres has no `!=` operator for json columns.
         $sessions = DB::table('topics')
             ->whereNotNull('selected_slots')
-            ->where('selected_slots', '!=', '[]')
+            ->get(['consultant_id', 'selected_slots', 'updated_at'])
+            ->filter(fn ($topic) => ! empty(json_decode($topic->selected_slots, true)))
             ->pluck('updated_at', 'consultant_id');
 
         foreach ($profiles->keys()->merge($sessions->keys())->unique() as $userId) {

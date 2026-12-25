@@ -16,6 +16,7 @@ use App\Http\Controllers\AdminSeriesController;
 use App\Http\Controllers\AdminSlotOptionController;
 use App\Http\Controllers\AdminSpeakerRegistrationController;
 use App\Http\Controllers\AdminSpeakerMailController;
+use App\Http\Controllers\AdminSpeakerProfilesPdfController;
 use App\Http\Controllers\AdminStudentImportController;
 use App\Http\Controllers\AdminConsultantExportController;
 use App\Http\Controllers\AdminTagController;
@@ -110,6 +111,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group
     Route::post('students/import', [AdminStudentImportController::class, 'import']);
     Route::get('consultants', [AdminController::class, 'consultants']);
     Route::get('consultants/export', AdminConsultantExportController::class);
+    Route::get('consultants/profiles-pdf', AdminSpeakerProfilesPdfController::class);
     Route::get('consultants/{id}', [AdminController::class, 'consultant']);
     Route::delete('consultants/{id}', [AdminController::class, 'destroyConsultant']);
     Route::post('consultants/{id}/tag', [AdminTopicController::class, 'storeForConsultant']);

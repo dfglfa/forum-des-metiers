@@ -12,6 +12,7 @@
         "php": "^8.3",
         "ext-ldap": "*",
         "directorytree/ldaprecord-laravel": "^4.0",
+        "dompdf/dompdf": "^3.1",
         "jumbojett/openid-connect-php": "^1.0",
         "laravel/framework": "^13.8",
         "laravel/sanctum": "^4.3",
