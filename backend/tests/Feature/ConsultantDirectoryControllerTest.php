@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AppSetting;
 use App\Models\Tag;
 use App\Models\Topic;
 use App\Models\User;
@@ -21,7 +22,7 @@ class ConsultantDirectoryControllerTest extends TestCase
         $response = $this->actingAs($viewer, 'sanctum')->getJson('/api/consultant-directory');
 
         $response->assertOk()->assertJsonCount(1);
-        $this->assertSame(['id', 'name', 'graduation_year', 'serie', 'career_path', 'current_situation', 'why_this_career', 'profile_picture_url'], array_keys($response->json(0)));
+        $this->assertSame(['id', 'name', 'graduation_year', 'serie', 'tag', 'career_path', 'current_situation', 'why_this_career', 'profile_picture_url'], array_keys($response->json(0)));
         $this->assertSame(2005, $response->json('0.graduation_year'));
         $this->assertSame('secret', $response->json('0.career_path'));
         $this->assertNotContains($absent->id, array_column($response->json(), 'id'));
@@ -43,6 +44,21 @@ class ConsultantDirectoryControllerTest extends TestCase
 
         $response->assertOk();
         $this->assertSame(['Zed Adams', 'Amy Brown', 'Bob Brown', 'Cy Zulu'], array_column($response->json(), 'name'));
+    }
+
+    public function test_tag_is_shown_from_the_selection_phase_on(): void
+    {
+        $speaker = User::factory()->create(['role' => User::ROLE_CONSULTANT]);
+        $tag = Tag::create(['name' => 'Medicine', 'slug' => 'medicine']);
+        Topic::create(['title' => 'T', 'consultant_id' => $speaker->id, 'tag_id' => $tag->id, 'selected_slots' => []]);
+
+        foreach (['preparation' => null, 'selection' => 'Medicine', 'conference' => 'Medicine'] as $phase => $expected) {
+            AppSetting::set('current_phase', $phase);
+
+            $this->actingAs($speaker, 'sanctum')->getJson('/api/consultant-directory')
+                ->assertOk()
+                ->assertJsonPath('0.tag', $expected);
+        }
     }
 
     public function test_requires_authentication(): void

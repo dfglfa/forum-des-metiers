@@ -2920,3 +2920,9 @@ One shared guest account that can only view the speaker directory (same page and
 | Tests | `tests/Feature/GuestAccessTest.php` |
 
 **Deployment:** run `php artisan migrate`.
+
+---
+
+## Speaker directory shows each speaker's topic from the selection phase on ✅
+
+On `/consultants` every card and the detail overlay show the speaker's topic (the tag of their talk) once the phase is `selection` or `conference`. In the preparation phase `GET /api/consultant-directory` returns `tag: null`, so the topic is not exposed early. Speakers without a tag show none. Guests use the same page and see it too. Test `test_tag_is_shown_from_the_selection_phase_on` in `ConsultantDirectoryControllerTest`.

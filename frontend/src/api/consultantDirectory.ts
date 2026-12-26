@@ -5,6 +5,7 @@ export interface DirectoryConsultant {
   name: string
   graduation_year: number | null
   serie: string | null
+  tag: string | null
   career_path: string | null
   current_situation: string | null
   why_this_career: string | null

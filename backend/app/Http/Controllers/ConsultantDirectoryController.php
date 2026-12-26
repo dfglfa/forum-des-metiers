@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppSetting;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
@@ -11,12 +12,14 @@ class ConsultantDirectoryController extends Controller
     public function index(): JsonResponse
     {
         // Only name, picture, graduation year, series and the three career sections are exposed —
-        // no contact data or talk details. Consultants marked "not participating" are hidden.
+        // no contact data or talk details. The talk's tag ("Thema") is added from the selection phase on. Consultants marked "not participating" are hidden.
+        $showTag = ! AppSetting::isPreparationPhase();
+
         $consultants = User::where('role', User::ROLE_CONSULTANT)
             ->where('is_participating', true)
-            ->with('consultantProfile')
+            ->with(['consultantProfile', 'topics.tag'])
             ->get()
-            ->map(function (User $user) {
+            ->map(function (User $user) use ($showTag) {
                 $profile = $user->consultantProfile;
 
                 return [
@@ -26,6 +29,7 @@ class ConsultantDirectoryController extends Controller
                     'first_name' => $profile?->first_name,
                     'graduation_year' => $profile?->graduation_year,
                     'serie' => $profile?->serie,
+                    'tag' => $showTag ? $user->topics->pluck('tag.name')->filter()->first() : null,
                     'career_path' => $profile?->career_path,
                     'current_situation' => $profile?->current_situation,
                     'why_this_career' => $profile?->why_this_career,

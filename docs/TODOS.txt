@@ -187,3 +187,4 @@ DONE - In den Eingabefeldern beim Registrieren soll es gar keine Platzhalter geb
 DONE - Die Anreden sind aktuell nur auf deutsch, sie sollen auch auf französisch verfügbar sein.
 DONE - Aus dem Referenten-Bereich "Mein Vortrag"/"Ma session" sollen sowohl die Überschrift als auch die Felder "Titel" und Kurzbeschreibung entfallen.
 DONE - Der Hinweissatz zu den Zeitfenstern "Wähle mindestens ein Zeitfenster aus" soll entfallen.
+DONE - Sobald die Auswahlphase erreicht ist, soll bei jedem Referenten auf der Referentenübersichtsseite für Schüler/Referenten auch das zugehörige Thema angezeigt werden.

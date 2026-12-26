@@ -53,6 +53,7 @@ function DetailDialog({ consultant: c, onClose }: { consultant: DirectoryConsult
             <span className={styles.year}>{t('directory.graduationYear', { year: c.graduation_year })}</span>
           )}
           {c.serie && <span className={styles.year}>{t('directory.serie', { serie: c.serie })}</span>}
+          {c.tag && <span className={styles.tag}>{c.tag}</span>}
         </div>
         {sections.map(s => (
           <section key={s.label} className={styles.section}>
@@ -81,6 +82,7 @@ function DirectoryList({ promise }: { promise: ReturnType<typeof fetchConsultant
             ? <img className={styles.photo} src={c.profile_picture_url} alt="" />
             : <Initials name={c.name} />}
           <span className={styles.name}>{c.name}</span>
+          {c.tag && <span className={styles.tag}>{c.tag}</span>}
           {c.graduation_year && (
             <span className={styles.year}>{t('directory.graduationYear', { year: c.graduation_year })}</span>
           )}
