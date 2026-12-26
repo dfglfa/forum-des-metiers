@@ -14,6 +14,18 @@ function Initials({ name }: { name: string }) {
   return <div className={`${styles.photo} ${styles.initials}`} aria-hidden="true">{letters.toUpperCase()}</div>
 }
 
+// Topics are usually bilingual, "German / French": one line and colour per language, as in the PDF.
+function Topic({ tag }: { tag: string }) {
+  const [first, ...rest] = tag.split('/')
+  const second = rest.join('/').trim()
+  return (
+    <span className={styles.topic}>
+      <span className={styles.topicFirst}>{first.trim()}</span>
+      {second && <span className={styles.topicSecond}>{second}</span>}
+    </span>
+  )
+}
+
 function DetailDialog({ consultant: c, onClose }: { consultant: DirectoryConsultant; onClose: () => void }) {
   const { t } = useTranslation()
 
@@ -52,8 +64,8 @@ function DetailDialog({ consultant: c, onClose }: { consultant: DirectoryConsult
           {c.graduation_year && (
             <span className={styles.year}>{t('directory.graduationYear', { year: c.graduation_year })}</span>
           )}
+          {c.tag && <Topic tag={c.tag} />}
           {c.serie && <span className={styles.year}>{t('directory.serie', { serie: c.serie })}</span>}
-          {c.tag && <span className={styles.tag}>{c.tag}</span>}
         </div>
         {sections.map(s => (
           <section key={s.label} className={styles.section}>
@@ -82,10 +94,10 @@ function DirectoryList({ promise }: { promise: ReturnType<typeof fetchConsultant
             ? <img className={styles.photo} src={c.profile_picture_url} alt="" />
             : <Initials name={c.name} />}
           <span className={styles.name}>{c.name}</span>
-          {c.tag && <span className={styles.tag}>{c.tag}</span>}
           {c.graduation_year && (
             <span className={styles.year}>{t('directory.graduationYear', { year: c.graduation_year })}</span>
           )}
+          {c.tag && <Topic tag={c.tag} />}
         </button>
       ))}
     </div>
