@@ -17,11 +17,11 @@ import { SessionReadOnly } from './ConsultantSessionPage'
 import styles from './SelectTagsPage.module.css'
 import TopBar from '../components/TopBar'
 
-function AddCircleIcon() {
+// Points at the column the topic moves to: sideways, or up/down once the columns stack (see CSS).
+function MoveArrowIcon({ direction }: { direction: 'select' | 'deselect' }) {
   return (
-    <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-      <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path d="M10 6v8M6 10h8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <svg className={direction === 'select' ? styles.selectArrow : styles.deselectArrow} viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+      <path d="M3.5 10h13M11 4.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
@@ -128,8 +128,9 @@ function TagBrowserContent({
                   disabled={selectedIds.length >= MAX_TAG_SELECTIONS}
                   onClick={e => { e.stopPropagation(); selectTag(tag.id) }}
                   aria-label={t('dashboard.selectionAddAria')}
+                  data-tooltip={t('dashboard.selectionAddAria')}
                 >
-                  <AddCircleIcon />
+                  <MoveArrowIcon direction="select" />
                 </button>
               }
             />
@@ -267,8 +268,9 @@ function SelectedTagSlotRow({
           className={styles.removeBtn}
           onClick={e => { e.stopPropagation(); onRemove() }}
           aria-label={t('dashboard.selectionRemoveAria')}
+          data-tooltip={t('dashboard.selectionRemoveAria')}
         >
-          ×
+          <MoveArrowIcon direction="deselect" />
         </button>
       </div>
       {expanded && <TagDetail tag={tag} topicsById={topicsById} slotGroups={slotGroups} />}

@@ -162,3 +162,36 @@ export function downloadConsultantsExport(): Promise<void> {
 export function downloadSpeakerProfilesPdf(): Promise<void> {
   return downloadBlob('/admin/consultants/profiles-pdf', 'referenten-profile.pdf')
 }
+
+export interface AdminScheduleSpeaker {
+  id: number
+  name: string
+}
+
+export interface AdminScheduleRow {
+  id: number
+  name: string
+  room: string | null
+  capacity: number
+  /** Speakers per slot, in the order of AdminSchedule.slots. */
+  speakers: AdminScheduleSpeaker[][]
+}
+
+export interface AdminSchedule {
+  slots: { id: number; start_time: string; end_time: string }[]
+  rows: AdminScheduleRow[]
+  untagged: AdminScheduleSpeaker[]
+}
+
+export async function fetchAdminSchedule(): Promise<AdminSchedule> {
+  const { data } = await client.get('/admin/schedule')
+  return data
+}
+
+export async function updateScheduleRow(
+  tagId: number,
+  changes: { room?: string | null; capacity?: number },
+): Promise<Pick<AdminScheduleRow, 'room' | 'capacity'>> {
+  const { data } = await client.put(`/admin/schedule/${tagId}`, changes)
+  return data
+}

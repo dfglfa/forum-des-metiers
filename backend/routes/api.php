@@ -12,6 +12,7 @@ use App\Http\Controllers\AdminInviteController;
 use App\Http\Controllers\AdminLdapStudentsController;
 use App\Http\Controllers\AdminPhaseController;
 use App\Http\Controllers\AdminPhaseDatesController;
+use App\Http\Controllers\AdminScheduleController;
 use App\Http\Controllers\AdminSeriesController;
 use App\Http\Controllers\AdminSlotOptionController;
 use App\Http\Controllers\AdminSpeakerRegistrationController;
@@ -118,6 +119,8 @@ Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group
     Route::post('consultants/{id}/participation', [AdminConsultantParticipationController::class, 'update']);
     Route::get('topics', [AdminController::class, 'topics']);
     Route::get('tags', [AdminController::class, 'tags']);
+    Route::get('schedule', [AdminScheduleController::class, 'show']);
+    Route::put('schedule/{tag}', [AdminScheduleController::class, 'update']);
     Route::post('phase', [AdminPhaseController::class, 'update']);
     Route::post('ldap-students', [AdminLdapStudentsController::class, 'update']);
     Route::post('speaker-registration', [AdminSpeakerRegistrationController::class, 'update']);

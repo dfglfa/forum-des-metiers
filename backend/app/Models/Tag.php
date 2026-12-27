@@ -9,6 +9,9 @@ class Tag extends Model
 {
     protected $fillable = ['name', 'slug', 'description'];
 
+    // Admin-only planning data; only AdminScheduleController exposes it.
+    protected $hidden = ['room', 'capacity'];
+
     public function topics(): HasMany
     {
         return $this->hasMany(Topic::class);

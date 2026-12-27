@@ -457,3 +457,59 @@
   opacity: 0.5;
   cursor: default;
 }
+
+.mainWide {
+  max-width: 1200px;
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+.table .rowHeader {
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.9rem;
+  color: #1a1a2e;
+  background: transparent;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.table tbody td {
+  vertical-align: top;
+}
+
+.roomInput,
+.capacityInput {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.roomInput {
+  width: 7rem;
+}
+
+.capacityInput {
+  width: 5rem;
+}
+
+.roomInput[aria-invalid='true'],
+.capacityInput[aria-invalid='true'] {
+  border-color: #dc2626;
+}
+
+.summary p {
+  margin: 0 0 0.25rem;
+}
+
+.table td a,
+.summary a {
+  text-decoration: none;
+}
+
+.table td.speakerCell {
+  font-size: 0.75rem;
+}

@@ -21,6 +21,7 @@ import StudentImportPage from './pages/admin/StudentImportPage'
 import ConsultantsListPage from './pages/admin/ConsultantsListPage'
 import ConsultantDetailPage from './pages/admin/ConsultantDetailPage'
 import TopicsListPage from './pages/admin/TopicsListPage'
+import SchedulePage from './pages/admin/SchedulePage'
 import InviteSpeakerPage from './pages/admin/InviteSpeakerPage'
 import BulkInviteSpeakersPage from './pages/admin/BulkInviteSpeakersPage'
 import SpeakerMailPage from './pages/admin/SpeakerMailPage'
@@ -136,6 +137,14 @@ export default function App() {
               element={
                 <RequireAdmin>
                   <TopicsListPage />
+                </RequireAdmin>
+              }
+            />
+            <Route
+              path="/admin/schedule"
+              element={
+                <RequireAdmin>
+                  <SchedulePage />
                 </RequireAdmin>
               }
             />

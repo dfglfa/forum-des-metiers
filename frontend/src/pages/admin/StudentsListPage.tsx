@@ -1,4 +1,4 @@
-import { Suspense, use, useState } from 'react'
+import { Fragment, Suspense, use, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { deleteStudent, fetchAdminStudents } from '../../api/admin'
@@ -10,6 +10,32 @@ import TopBar from '../../components/TopBar'
 import ConfirmDialog from '../../components/ConfirmDialog'
 
 type StudentColumn = 'last_name' | 'first_name' | 'ldap_username' | 'class' | 'last_login_at'
+
+function StudentStats({ students }: { students: User[] }) {
+  const { t, i18n } = useTranslation()
+  const neverLoggedIn = students.filter(s => !s.last_login_at).length
+  const perClass = new Map<string, number>()
+  for (const s of students) {
+    const name = s.class || t('admin.studentStats.noClass')
+    perClass.set(name, (perClass.get(name) ?? 0) + 1)
+  }
+  const classes = [...perClass].sort(([a], [b]) => a.localeCompare(b, i18n.language, { numeric: true }))
+  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 1 })
+    .format(neverLoggedIn / students.length)
+
+  return (
+    <div className={styles.summary}>
+      <p>{t('admin.studentStats.total', { count: students.length })}</p>
+      <p>{t('admin.studentStats.neverLoggedIn', { count: neverLoggedIn, percent })}</p>
+      <p>
+        {t('admin.studentStats.classes')}{' '}
+        {classes.map(([name, count], i) => (
+          <Fragment key={name}>{i > 0 && ', '}<strong>{name}</strong> ({count})</Fragment>
+        ))}
+      </p>
+    </div>
+  )
+}
 
 function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
   const initial = use(dataPromise)
@@ -47,6 +73,7 @@ function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
 
   return (
     <>
+    <StudentStats students={students} />
     {error && <p role="alert" className={styles.empty}>{error}</p>}
     <table className={styles.table}>
       <thead>
