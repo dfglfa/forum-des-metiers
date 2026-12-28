@@ -131,6 +131,7 @@ export default {
     selectedTagsHint: 'Fais glisser les thèmes par la poignée ⋮⋮ pour changer leur ordre.',
     selectionEmptySlot: 'Libre',
     selectionAddAria: 'Sélectionner',
+    selectionPriorityNote: 'Tu assisteras à quatre de tes six thèmes. Nous essayons de te permettre de suivre tes 4 premiers choix, mais pour des raisons de capacité, il se peut que tu doives te rabattre sur ton thème n° 5, voire n° 6.',
     selectionRemoveAria: 'Retirer',
     tagTopicsCount_one: '{{count}} exposé',
     tagTopicsCount_other: '{{count}} exposés',

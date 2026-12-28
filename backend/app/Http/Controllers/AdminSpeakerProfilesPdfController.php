@@ -177,10 +177,12 @@ class AdminSpeakerProfilesPdfController extends Controller
             return null;
         }
 
-        $img = @imagecreatefromstring(Storage::disk('public')->get($path));
+        $data = Storage::disk('public')->get($path);
+        $img = @imagecreatefromstring($data);
         if (! $img) {
             return null;
         }
+        $img = $this->applyExifOrientation($img, $data);
 
         $w = imagesx($img);
         $h = imagesy($img);
@@ -213,5 +215,35 @@ class AdminSpeakerProfilesPdfController extends Controller
         imagepng($out);
 
         return 'data:image/png;base64,'.base64_encode(ob_get_clean());
+    }
+
+    /**
+     * Phone cameras often store pixels sideways plus an EXIF orientation tag. Browsers honour the tag,
+     * GD ignores it (and drops it when re-encoding), so the pixels have to be turned here.
+     */
+    private function applyExifOrientation(\GdImage $img, string $data): \GdImage
+    {
+        if (! str_starts_with($data, "\xFF\xD8") || ! function_exists('exif_read_data')) {
+            return $img;
+        }
+
+        $exif = @exif_read_data('data://image/jpeg;base64,'.base64_encode($data));
+        $orientation = (int) ($exif['Orientation'] ?? 1);
+
+        // imagerotate() turns counter-clockwise.
+        $angle = match ($orientation) {
+            3, 4 => 180,
+            5, 6 => 270,
+            7, 8 => 90,
+            default => 0,
+        };
+        if ($angle) {
+            $img = imagerotate($img, $angle, 0);
+        }
+        if (in_array($orientation, [2, 4, 5, 7], true)) {
+            imageflip($img, IMG_FLIP_HORIZONTAL);
+        }
+
+        return $img;
     }
 }

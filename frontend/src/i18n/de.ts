@@ -131,6 +131,7 @@ export default {
     selectedTagsHint: 'Ziehe die Themen an der Position ⋮⋮, um ihre Reihenfolge zu ändern.',
     selectionEmptySlot: 'Frei',
     selectionAddAria: 'Auswählen',
+    selectionPriorityNote: 'Du besuchst vier Deiner sechs Themen. Wir versuchen es zu ermöglichen, dass Du Deine Top 4 besuchen kannst, aber aus Kapazitätsgründen kann es passieren, dass Du auf Dein Thema 5 oder sogar 6 ausweichen musst.',
     selectionRemoveAria: 'Entfernen',
     tagTopicsCount_one: '{{count}} Vortrag',
     tagTopicsCount_other: '{{count}} Vorträge',

@@ -177,6 +177,7 @@ function TagBrowserContent({
             )
           })}
         </div>
+        <p className={styles.priorityNote}>{t('dashboard.selectionPriorityNote')}</p>
         <div className={styles.footer}>
           <button className={styles.saveBtn} onClick={handleSave} disabled={busy || !canSave}>
             {busy ? t('dashboard.selectionSaving') : t('dashboard.selectionSave')}

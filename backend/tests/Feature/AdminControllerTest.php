@@ -165,4 +165,11 @@ class AdminControllerTest extends TestCase
         $response->assertNotFound();
         $this->assertDatabaseHas('users', ['id' => $student->id]);
     }
+
+    public function test_a_non_numeric_consultant_id_is_not_found(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/consultants/undefined')->assertNotFound();
+    }
 }

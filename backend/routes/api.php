@@ -108,15 +108,15 @@ Route::prefix('consultant')->middleware('auth:sanctum')->group(function () {
 // Admin-only endpoints
 Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group(function () {
     Route::get('students', [AdminController::class, 'students']);
-    Route::delete('students/{id}', [AdminController::class, 'destroyStudent']);
+    Route::delete('students/{id}', [AdminController::class, 'destroyStudent'])->whereNumber('id');
     Route::post('students/import', [AdminStudentImportController::class, 'import']);
     Route::get('consultants', [AdminController::class, 'consultants']);
     Route::get('consultants/export', AdminConsultantExportController::class);
     Route::get('consultants/profiles-pdf', AdminSpeakerProfilesPdfController::class);
-    Route::get('consultants/{id}', [AdminController::class, 'consultant']);
-    Route::delete('consultants/{id}', [AdminController::class, 'destroyConsultant']);
-    Route::post('consultants/{id}/tag', [AdminTopicController::class, 'storeForConsultant']);
-    Route::post('consultants/{id}/participation', [AdminConsultantParticipationController::class, 'update']);
+    Route::get('consultants/{id}', [AdminController::class, 'consultant'])->whereNumber('id');
+    Route::delete('consultants/{id}', [AdminController::class, 'destroyConsultant'])->whereNumber('id');
+    Route::post('consultants/{id}/tag', [AdminTopicController::class, 'storeForConsultant'])->whereNumber('id');
+    Route::post('consultants/{id}/participation', [AdminConsultantParticipationController::class, 'update'])->whereNumber('id');
     Route::get('topics', [AdminController::class, 'topics']);
     Route::get('tags', [AdminController::class, 'tags']);
     Route::get('schedule', [AdminScheduleController::class, 'show']);
