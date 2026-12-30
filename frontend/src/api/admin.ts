@@ -179,6 +179,11 @@ export function downloadSpeakerProfilesPdf(): Promise<void> {
   return downloadBlob('/admin/consultants/profiles-pdf', 'referenten-profile.pdf')
 }
 
+/** Downloads the printable handouts: two A4 pages per speaker (front and site map). */
+export function downloadSpeakerHandoutsPdf(): Promise<void> {
+  return downloadBlob('/admin/consultants/handouts-pdf', 'referenten-handouts.pdf')
+}
+
 export interface AdminScheduleSpeaker {
   id: number
   name: string

@@ -280,6 +280,8 @@ export default {
     inviteSpeaker: 'Referenten einladen',
     exportSpeakers: 'Excel-Export',
     exportSpeakersError: "Export fehlgeschlagen.",
+    handoutsPdf: 'Handouts als PDF',
+    handoutsPdfError: 'Handouts konnten nicht erstellt werden.',
     profilesPdf: 'Profile als PDF',
     profilesPdfLoading: 'PDF wird erstellt …',
     profilesPdfError: "PDF-Erstellung fehlgeschlagen.",

@@ -280,6 +280,8 @@ export default {
     inviteSpeaker: 'Inviter un intervenant',
     exportSpeakers: 'Export Excel',
     exportSpeakersError: "Échec de l'export.",
+    handoutsPdf: 'Fiches en PDF',
+    handoutsPdfError: 'Échec de la création des fiches.',
     profilesPdf: 'Profils en PDF',
     profilesPdfLoading: 'Création du PDF …',
     profilesPdfError: "Échec de la création du PDF.",

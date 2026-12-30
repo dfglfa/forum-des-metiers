@@ -1,7 +1,7 @@
 import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { deleteConsultant, downloadConsultantsExport, downloadSpeakerProfilesPdf, fetchAdminConsultants, fetchAdminTags, setConsultantTag, updateConsultantParticipation, updateTopicTag } from '../../api/admin'
+import { deleteConsultant, downloadConsultantsExport, downloadSpeakerHandoutsPdf, downloadSpeakerProfilesPdf, fetchAdminConsultants, fetchAdminTags, setConsultantTag, updateConsultantParticipation, updateTopicTag } from '../../api/admin'
 import type { AdminConsultantListItem, AdminConsultantTopic, Tag } from '../../api/admin'
 import { useSortableData } from '../../hooks/useSortableData'
 import SortableHeader from '../../components/SortableHeader'
@@ -379,6 +379,21 @@ export default function ConsultantsListPage() {
   const [pdfLoading, setPdfLoading] = useState(false)
   const [pdfError, setPdfError] = useState(false)
 
+  const [handoutsLoading, setHandoutsLoading] = useState(false)
+  const [handoutsError, setHandoutsError] = useState(false)
+
+  async function handleHandouts() {
+    setHandoutsLoading(true)
+    setHandoutsError(false)
+    try {
+      await downloadSpeakerHandoutsPdf()
+    } catch {
+      setHandoutsError(true)
+    } finally {
+      setHandoutsLoading(false)
+    }
+  }
+
   async function handlePdf() {
     setPdfLoading(true)
     setPdfError(false)
@@ -423,9 +438,14 @@ export default function ConsultantsListPage() {
               {pdfLoading && <span className={styles.spinner} aria-hidden="true" />}
               {t(pdfLoading ? 'admin.profilesPdfLoading' : 'admin.profilesPdf')}
             </button>
+            <button type="button" className={styles.secondaryBtn} onClick={handleHandouts} disabled={handoutsLoading} aria-busy={handoutsLoading}>
+              {handoutsLoading && <span className={styles.spinner} aria-hidden="true" />}
+              {t(handoutsLoading ? 'admin.profilesPdfLoading' : 'admin.handoutsPdf')}
+            </button>
           </div>
         </div>
         {pdfError && <p className={styles.tagError} role="alert">{t('admin.profilesPdfError')}</p>}
+        {handoutsError && <p className={styles.tagError} role="alert">{t('admin.handoutsPdfError')}</p>}
         {exportError && <p className={styles.tagError} role="alert">{t('admin.exportSpeakersError')}</p>}
         <Suspense fallback={<p className={styles.empty}>…</p>}>
           <ConsultantTable dataPromise={dataPromise} tagsPromise={tagsPromise} />

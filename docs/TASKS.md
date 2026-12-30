@@ -2926,3 +2926,19 @@ One shared guest account that can only view the speaker directory (same page and
 ## Speaker directory shows each speaker's topic from the selection phase on ✅
 
 On `/consultants` every card and the detail overlay show the speaker's topic (the tag of their talk) once the phase is `selection` or `conference`. In the preparation phase `GET /api/consultant-directory` returns `tag: null`, so the topic is not exposed early. Speakers without a tag show none. It appears below the graduation year; a bilingual topic ("German / French") is split at the first "/" into two lines, green and blue as in the profile PDF. Guests use the same page and see it too. Test `test_tag_is_shown_from_the_selection_phase_on` in `ConsultantDirectoryControllerTest`.
+
+---
+
+## Speaker handouts as PDF ✅
+
+"Handouts als PDF" on the admin speaker list downloads one PDF after `referentenTemplate.pdf`, two A4 pages per speaker (print double-sided):
+
+1. Name, topic, room, one line "zusammen im Raum mit …" naming the co-speakers of the same topic with "(Abi year)" (shrunk to fit one line), a two-row table (session times as header, below them each session's students and classes), the chair notice, the reception time and the coffee voucher (event title and date).
+2. The site map (`backend/resources/pdf/handout-map.jpg`, taken from page 2 of the template).
+
+- `GET /api/admin/consultants/handouts-pdf` (`AdminSpeakerHandoutsPdfController`, view `pdf/speaker-handouts`).
+- Included are participating speakers who saved at least one presentation slot (a reception-only choice does not count) (as in the profile PDF, but without requiring poster consent), sorted by last name.
+- A session the speaker did not select is crossed out with a diagonal line. Missing topic or room print as "… noch offen".
+- Each student is one line, "Name (class)"; the font size per speaker is chosen so the longest entry fits the column. Crowded sessions get a smaller font and tighter spacing so the front page stays one page.
+- **Open:** Wi-Fi QR codes. The space under "Wi-Fi" is empty; set `wifiQr` (an image data URI) per speaker in the controller.
+- Tests: `tests/Feature/AdminSpeakerHandoutsPdfTest.php`.
