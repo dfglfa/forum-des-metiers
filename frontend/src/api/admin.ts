@@ -189,6 +189,8 @@ export interface AdminScheduleRow {
   name: string
   room: string | null
   capacity: number
+  /** Students who chose this topic, at any priority. */
+  interested_count: number
   /** Speakers per slot, in the order of AdminSchedule.slots. */
   speakers: AdminScheduleSpeaker[][]
 }

@@ -39,6 +39,7 @@ use App\Http\Controllers\ConsultantProfileController;
 use App\Http\Controllers\ConsultantSessionController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SlotOptionController;
+use App\Http\Controllers\StudentScheduleController;
 use App\Http\Controllers\StudentSelectionController;
 use App\Http\Controllers\StudentTagController;
 use App\Http\Controllers\StudentTopicController;
@@ -176,6 +177,7 @@ Route::prefix('auth/student')->group(function () {
 Route::prefix('student')->middleware(['auth:sanctum', RequireStudent::class])->group(function () {
     Route::get('topics', [StudentTopicController::class, 'index']);
     Route::get('tags', [StudentTagController::class, 'index']);
+    Route::get('schedule', [StudentScheduleController::class, 'show']);
     Route::get('selection', [StudentSelectionController::class, 'show']);
     Route::post('selection', [StudentSelectionController::class, 'update']);
 });

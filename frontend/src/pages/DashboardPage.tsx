@@ -11,6 +11,8 @@ import { buildSlotGroups, fetchConsultantSession } from '../api/session'
 import { fetchSlotOptions } from '../api/slotOptions'
 import type { StudentSelectionData } from '../api/studentSelection'
 import { fetchStudentSelection } from '../api/studentSelection'
+import { fetchStudentSchedule } from '../api/studentSchedule'
+import type { StudentScheduleEntry } from '../api/studentSchedule'
 import TopBar from '../components/TopBar'
 import { useAuth } from '../contexts/AuthContext'
 import { formatPhaseDate } from '../utils/formatPhaseDate'
@@ -66,6 +68,7 @@ function StudentDashboard({ name, className }: { name: string; className: string
   const phase = config.current_phase
   const greeting = t(STUDENT_GREETING_KEYS[getTimeOfDay()], { name: getFirstName(name) })
   const [selectionPromise] = useState(fetchStudentSelection)
+  const [schedulePromise] = useState(fetchStudentSchedule)
 
   if (phase === 'preparation') {
     return (
@@ -91,15 +94,13 @@ function StudentDashboard({ name, className }: { name: string; className: string
   }
 
   if (phase === 'conference') {
-    const actions = t('dashboard.studentConferenceActions', { returnObjects: true }) as string[]
     return (
       <div className={styles.card}>
         <img className={styles.banner} src={mainImage} alt="" />
         <h2 className={styles.greeting}>{greeting}</h2>
-        <p className={styles.subtitle}>{t('dashboard.phaseConference')}</p>
-        <ul className={styles.actionList}>
-          {actions.map((item, i) => <li key={i}>{item}</li>)}
-        </ul>
+        <Suspense fallback={null}>
+          <StudentSchedule schedulePromise={schedulePromise} />
+        </Suspense>
       </div>
     )
   }
@@ -115,6 +116,44 @@ function StudentDashboard({ name, className }: { name: string; className: string
       </Suspense>
       <Link to="/select-tags" className={styles.primaryBtn}>{t('dashboard.selectTagsButton')}</Link>
     </div>
+  )
+}
+
+function StudentSchedule({ schedulePromise }: { schedulePromise: Promise<StudentScheduleEntry[]> }) {
+  const { t } = useTranslation()
+  const schedule = use(schedulePromise)
+
+  // Nothing assigned yet.
+  if (schedule.length === 0) {
+    const actions = t('dashboard.studentConferenceActions', { returnObjects: true }) as string[]
+    return (
+      <ul className={styles.actionList}>
+        {actions.map((item, i) => <li key={i}>{item}</li>)}
+      </ul>
+    )
+  }
+
+  return (
+    <>
+      <h3 className={styles.sectionHeading}>{t('dashboard.scheduleTitle')}</h3>
+      <ol className={styles.schedule}>
+        {schedule.map(entry => (
+          <li key={entry.start_time} className={styles.scheduleEntry}>
+            <span className={styles.scheduleTime}>{entry.start_time}–{entry.end_time}</span>
+            <div>
+              <div className={styles.scheduleTopic}>
+                {entry.topic}{' '}
+                <span className={styles.schedulePriority}>
+                  {entry.priority ? t('dashboard.schedulePriority', { priority: entry.priority }) : t('dashboard.scheduleNotChosen')}
+                </span>
+              </div>
+              <div>{t('dashboard.scheduleRoom')}: {entry.room || t('dashboard.scheduleRoomOpen')}</div>
+              <div>{entry.speakers.join(', ') || '—'}</div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
   )
 }
 

@@ -87,6 +87,7 @@ function ScheduleRow({ row }: { row: AdminScheduleRow }) {
       <td>
         <EditableCell tagId={row.id} field="capacity" initial={String(row.capacity)} label={`${t('admin.schedule.capacity')} ${row.name}`} />
       </td>
+      <td>{row.interested_count}</td>
     </tr>
   )
 }
@@ -119,6 +120,7 @@ function ScheduleTable({ dataPromise }: { dataPromise: Promise<AdminSchedule> })
               {slots.map(slot => <th key={slot.id}>{slot.start_time}–{slot.end_time}</th>)}
               <th>{t('admin.schedule.room')}</th>
               <th>{t('admin.schedule.capacity')}</th>
+              <th>{t('admin.schedule.interested')}</th>
             </tr>
           </thead>
           <tbody>

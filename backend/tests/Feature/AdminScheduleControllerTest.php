@@ -45,6 +45,9 @@ class AdminScheduleControllerTest extends TestCase
         $a = ['id' => $anna, 'name' => 'A. Maria Adler'];
         $b = ['id' => $berta, 'name' => 'B. Braun'];
 
+        User::factory()->create(['role' => User::ROLE_STUDENT])
+            ->tagPreferences()->create(['tag_id' => $law->id, 'priority' => 6]);
+
         $response = $this->actingAs($this->admin(), 'sanctum')->getJson('/api/admin/schedule');
 
         $response->assertOk()
@@ -53,6 +56,8 @@ class AdminScheduleControllerTest extends TestCase
             ->assertJsonPath('rows.0.speakers', [[], [], [], []])
             ->assertJsonPath('rows.1.capacity', 30)
             ->assertJsonPath('rows.1.room', null)
+            ->assertJsonPath('rows.0.interested_count', 0)
+            ->assertJsonPath('rows.1.interested_count', 1)
             ->assertJsonPath('rows.1.speakers', [[$a, $b], [$a], [], []])
             ->assertJsonPath('untagged', [['id' => $untagged, 'name' => 'Untagged']]);
     }

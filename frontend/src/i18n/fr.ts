@@ -83,6 +83,8 @@ export default {
     error: 'Échec de la vérification. Le lien a peut-être expiré.',
   },
   directory: {
+    onlyMine: 'Afficher uniquement les intervenants de mes sujets',
+    showAll: 'Afficher tous les intervenants',
     navLabel: 'Intervenants',
     title: 'Qui sera présent :',
     hint: 'Clique sur une carte pour en savoir plus sur la personne',
@@ -100,7 +102,6 @@ export default {
     greetingStudentEvening: 'Bonsoir, {{name}} !',
     greetingConsultant: 'Bonjour, {{name}} !',
     greetingAdmin: 'Bonjour, {{name}}.',
-    phaseConference: 'Phase de conférence — consulte ton emploi du temps',
     selectionPhaseInfo: 'La phase de sélection est en cours depuis le <strong>{{startDate}}</strong> et se termine le <strong>{{endDate}}</strong>. D’ici là, tu choisis tes thèmes préférés parmi tous ceux proposés et tu les classes par ordre de priorité.',
     selectionPhaseInfoNoEnd: 'La phase de sélection est en cours depuis le <strong>{{startDate}}</strong>. Tu choisis tes thèmes préférés parmi tous ceux proposés et tu les classes par ordre de priorité.',
     selectionPhaseInfoUnknown: 'La phase de sélection est en cours : tu choisis tes thèmes préférés parmi tous ceux proposés et tu les classes par ordre de priorité.',
@@ -138,6 +139,11 @@ export default {
     tagNoTopicsYet: "Aucun exposé n'est encore associé à ce thème.",
     showDetails: 'Afficher les détails',
     hideDetails: 'Masquer les détails',
+    scheduleTitle: 'Ton emploi du temps',
+    schedulePriority: 'Ton choix n° {{priority}}',
+    scheduleNotChosen: 'Hors de tes choix',
+    scheduleRoom: 'Salle',
+    scheduleRoomOpen: 'à confirmer',
     studentConferenceActions: [
       'La phase de sélection est terminée — ton planning est en cours de préparation.',
       'Reviens bientôt pour voir tes créneaux attribués.',
@@ -261,6 +267,7 @@ export default {
     schedule: {
       room: 'Salle',
       capacity: 'Capacité',
+      interested: 'Intéressés',
       errorSave: 'Échec de l’enregistrement.',
       untagged: 'Sans sujet, donc absents du planning :',
     },

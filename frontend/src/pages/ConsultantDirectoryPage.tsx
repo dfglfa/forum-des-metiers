@@ -2,6 +2,7 @@ import { Suspense, use, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fetchConsultantDirectory } from '../api/consultantDirectory'
 import type { DirectoryConsultant } from '../api/consultantDirectory'
+import { fetchStudentSchedule } from '../api/studentSchedule'
 import TopBar from '../components/TopBar'
 import { useAuth } from '../contexts/AuthContext'
 import styles from './ConsultantDirectoryPage.module.css'
@@ -78,17 +79,30 @@ function DetailDialog({ consultant: c, onClose }: { consultant: DirectoryConsult
   )
 }
 
-function DirectoryList({ promise }: { promise: ReturnType<typeof fetchConsultantDirectory> }) {
+function DirectoryList({
+  promise,
+  mySpeakersPromise,
+}: {
+  promise: ReturnType<typeof fetchConsultantDirectory>
+  mySpeakersPromise: Promise<Set<number>>
+}) {
   const { t } = useTranslation()
   const consultants = use(promise)
+  const mySpeakers = use(mySpeakersPromise)
+  const [onlyMine, setOnlyMine] = useState(false)
   const [selected, setSelected] = useState<DirectoryConsultant | null>(null)
 
   if (consultants.length === 0) return <p className={styles.empty}>{t('directory.empty')}</p>
 
   return (
     <>
+    {mySpeakers.size > 0 && (
+      <button type="button" className={styles.filterBtn} aria-pressed={onlyMine} onClick={() => setOnlyMine(v => !v)}>
+        {t(onlyMine ? 'directory.showAll' : 'directory.onlyMine')}
+      </button>
+    )}
     <div className={styles.grid}>
-      {consultants.map(c => (
+      {(onlyMine ? consultants.filter(c => mySpeakers.has(c.id)) : consultants).map(c => (
         <button type="button" key={c.id} className={styles.card} onClick={() => setSelected(c)}>
           {c.profile_picture_url
             ? <img className={styles.photo} src={c.profile_picture_url} alt="" />
@@ -110,6 +124,14 @@ export default function ConsultantDirectoryPage() {
   const { t } = useTranslation()
   const [promise] = useState(fetchConsultantDirectory)
   const { user } = useAuth()
+  // Empty for everybody but students, and for them until the conference phase: no filter button then.
+  const [mySpeakersPromise] = useState(() =>
+    user?.role === 'student'
+      ? fetchStudentSchedule()
+          .then(schedule => new Set(schedule.flatMap(entry => entry.speaker_ids)))
+          .catch(() => new Set<number>())
+      : Promise.resolve(new Set<number>()),
+  )
 
   return (
     <div className={styles.page}>
@@ -120,7 +142,7 @@ export default function ConsultantDirectoryPage() {
         <h1 className={styles.title}>{t('directory.title')}</h1>
         <p className={styles.hint}>{t('directory.hint')}</p>
         <Suspense fallback={<div>…</div>}>
-          <DirectoryList promise={promise} />
+          <DirectoryList promise={promise} mySpeakersPromise={mySpeakersPromise} />
         </Suspense>
       </main>
     </div>

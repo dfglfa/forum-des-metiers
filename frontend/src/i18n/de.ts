@@ -83,6 +83,8 @@ export default {
     error: 'Verifizierung fehlgeschlagen. Der Link ist möglicherweise abgelaufen.',
   },
   directory: {
+    onlyMine: 'Nur Referenten meiner Themen anzeigen',
+    showAll: 'Alle Referenten anzeigen',
     navLabel: 'Referenten',
     title: 'Wer alles da sein wird:',
     hint: 'Klicke auf eine Karte, um mehr über die Person zu erfahren',
@@ -100,7 +102,6 @@ export default {
     greetingStudentEvening: 'Guten Abend, {{name}}!',
     greetingConsultant: 'Guten Tag, {{name}}!',
     greetingAdmin: 'Hallo, {{name}}.',
-    phaseConference: 'Konferenzphase — sieh deinen Stundenplan ein',
     selectionPhaseInfo: 'Die Auswahlphase läuft seit dem <strong>{{startDate}}</strong> und endet am <strong>{{endDate}}</strong>. Bis dahin kannst du aus allen angebotenen Themen deine Favoriten auswählen und nach Priorität sortieren.',
     selectionPhaseInfoNoEnd: 'Die Auswahlphase läuft seit dem <strong>{{startDate}}</strong>. Du kannst aus allen angebotenen Themen deine Favoriten auswählen und nach Priorität sortieren.',
     selectionPhaseInfoUnknown: 'Die Auswahlphase läuft: Du kannst aus allen angebotenen Themen deine Favoriten auswählen und nach Priorität sortieren.',
@@ -138,6 +139,11 @@ export default {
     tagNoTopicsYet: 'Zu diesem Thema gibt es noch keine Vorträge.',
     showDetails: 'Details anzeigen',
     hideDetails: 'Details ausblenden',
+    scheduleTitle: 'Dein Zeitplan',
+    schedulePriority: 'Deine Prio {{priority}}',
+    scheduleNotChosen: 'Nicht in deiner Auswahl',
+    scheduleRoom: 'Raum',
+    scheduleRoomOpen: 'wird noch bekannt gegeben',
     studentConferenceActions: [
       'Die Auswahlphase ist abgeschlossen — dein Stundenplan wird vorbereitet.',
       'Schau bald wieder vorbei, um deine zugewiesenen Zeitfenster zu sehen.',
@@ -261,6 +267,7 @@ export default {
     schedule: {
       room: 'Raum',
       capacity: 'Kapazität',
+      interested: 'Interessenten',
       errorSave: 'Speichern fehlgeschlagen.',
       untagged: 'Ohne Thema, daher nicht im Plan:',
     },

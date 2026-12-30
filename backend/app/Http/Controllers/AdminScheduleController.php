@@ -24,7 +24,8 @@ class AdminScheduleController extends Controller
             ->sortBy(fn (User $u) => mb_strtolower($u->name))
             ->values();
 
-        $rows = Tag::orderBy('name')->get()->map(function (Tag $tag) use ($slots, $speakers) {
+        // Each student can name a tag only once, so preferences per tag are interested students.
+        $rows = Tag::withCount('studentPreferences')->orderBy('name')->get()->map(function (Tag $tag) use ($slots, $speakers) {
             $inTag = $speakers->filter(fn (User $u) => $u->topics->first()?->tag_id === $tag->id);
 
             return [
@@ -32,6 +33,7 @@ class AdminScheduleController extends Controller
                 'name' => $tag->name,
                 'room' => $tag->room,
                 'capacity' => $tag->capacity,
+                'interested_count' => $tag->student_preferences_count,
                 // One list of speakers per slot, in the same order as "slots".
                 'speakers' => $slots->map(fn (SlotOption $slot) => $inTag
                     ->filter(fn (User $u) => in_array("in_person_{$slot->id}", $u->topics->first()->selected_slots ?? [], true))
