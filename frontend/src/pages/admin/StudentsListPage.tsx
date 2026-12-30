@@ -1,8 +1,8 @@
-import { Fragment, Suspense, use, useState } from 'react'
+import { Suspense, use, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { deleteStudent, fetchAdminStudents } from '../../api/admin'
-import type { User } from '../../api/auth'
+import type { AdminStudent } from '../../api/admin'
 import { useSortableData } from '../../hooks/useSortableData'
 import SortableHeader from '../../components/SortableHeader'
 import styles from './AdminListPage.module.css'
@@ -11,40 +11,14 @@ import ConfirmDialog from '../../components/ConfirmDialog'
 
 type StudentColumn = 'last_name' | 'first_name' | 'ldap_username' | 'class' | 'last_login_at'
 
-function StudentStats({ students }: { students: User[] }) {
-  const { t, i18n } = useTranslation()
-  const neverLoggedIn = students.filter(s => !s.last_login_at).length
-  const perClass = new Map<string, number>()
-  for (const s of students) {
-    const name = s.class || t('admin.studentStats.noClass')
-    perClass.set(name, (perClass.get(name) ?? 0) + 1)
-  }
-  const classes = [...perClass].sort(([a], [b]) => a.localeCompare(b, i18n.language, { numeric: true }))
-  const percent = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 1 })
-    .format(neverLoggedIn / students.length)
-
-  return (
-    <div className={styles.summary}>
-      <p>{t('admin.studentStats.total', { count: students.length })}</p>
-      <p>{t('admin.studentStats.neverLoggedIn', { count: neverLoggedIn, percent })}</p>
-      <p>
-        {t('admin.studentStats.classes')}{' '}
-        {classes.map(([name, count], i) => (
-          <Fragment key={name}>{i > 0 && ', '}<strong>{name}</strong> ({count})</Fragment>
-        ))}
-      </p>
-    </div>
-  )
-}
-
-function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
+function StudentTable({ dataPromise }: { dataPromise: Promise<AdminStudent[]> }) {
   const initial = use(dataPromise)
   const { t } = useTranslation()
   const [students, setStudents] = useState(initial)
-  const [toDelete, setToDelete] = useState<User | null>(null)
+  const [toDelete, setToDelete] = useState<AdminStudent | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const { sorted, sortKey, direction, requestSort } = useSortableData<User, StudentColumn>(students, {
+  const { sorted, sortKey, direction, requestSort } = useSortableData<AdminStudent, StudentColumn>(students, {
     last_name: s => s.last_name,
     first_name: s => s.first_name,
     ldap_username: s => s.ldap_username,
@@ -73,7 +47,6 @@ function StudentTable({ dataPromise }: { dataPromise: Promise<User[]> }) {
 
   return (
     <>
-    <StudentStats students={students} />
     {error && <p role="alert" className={styles.empty}>{error}</p>}
     <table className={styles.table}>
       <thead>

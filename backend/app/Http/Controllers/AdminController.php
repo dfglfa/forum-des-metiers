@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AppSetting;
 use App\Models\Tag;
 use App\Models\Topic;
 use App\Models\User;
@@ -14,8 +15,45 @@ class AdminController extends Controller
     public function students(): JsonResponse
     {
         return response()->json(
-            User::where('role', User::ROLE_STUDENT)->get()
+            User::where('role', User::ROLE_STUDENT)
+                ->with(['tagPreferences' => fn ($q) => $q->orderBy('priority'), 'tagPreferences.tag', 'assignments.tag', 'assignments.slotOption'])
+                ->get()
         );
+    }
+
+    /**
+     * Fills every student's selection up to the maximum with random tags that have at least one talk
+     * taking place. Tags the student chose themselves stay, ahead of the random ones.
+     */
+    public function assignRandomSelections(): JsonResponse
+    {
+        // Only once the selection phase is over, so nobody's own choice gets pre-empted.
+        if (! AppSetting::isConferencePhase()) {
+            return response()->json(['message' => __('messages.random_selections_only_after_selection_phase')], 403);
+        }
+
+        $tagIds = Tag::whereHas('topics.consultant', fn ($q) => $q->where('is_participating', true))->pluck('id');
+
+        if ($tagIds->isEmpty()) {
+            return response()->json(['message' => __('messages.no_tags_to_assign')], 422);
+        }
+
+        DB::transaction(function () use ($tagIds) {
+            $students = User::where('role', User::ROLE_STUDENT)->with('tagPreferences')->get();
+
+            foreach ($students as $student) {
+                $chosen = $student->tagPreferences;
+                $missing = max(0, StudentSelectionController::MAX_SELECTIONS - $chosen->count());
+                $lastPriority = (int) $chosen->max('priority');
+
+                $student->tagPreferences()->createMany(
+                    $tagIds->diff($chosen->pluck('tag_id'))->shuffle()->take($missing)->values()
+                        ->map(fn (int $tagId, int $index) => ['tag_id' => $tagId, 'priority' => $lastPriority + $index + 1])
+                );
+            }
+        });
+
+        return response()->json(['message' => 'ok']);
     }
 
     public function destroyStudent(int $id): JsonResponse

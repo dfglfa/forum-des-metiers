@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\AppSetting;
 use App\Models\ConsultantProfile;
 use App\Models\Tag;
 use App\Models\TimeSlot;
@@ -171,5 +172,85 @@ class AdminControllerTest extends TestCase
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
         $this->actingAs($admin, 'sanctum')->getJson('/api/admin/consultants/undefined')->assertNotFound();
+    }
+
+    public function test_students_list_includes_the_selected_tags_by_priority(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $tag = Tag::create(['name' => 'Medicine', 'slug' => 'medicine']);
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        $law = Tag::create(['name' => 'Law', 'slug' => 'law']);
+        $student->tagPreferences()->create(['tag_id' => $tag->id, 'priority' => 2]);
+        $student->tagPreferences()->create(['tag_id' => $law->id, 'priority' => 1]);
+
+        $response = $this->actingAs($admin, 'sanctum')->getJson('/api/admin/students');
+
+        $response->assertOk()
+            ->assertJsonPath('0.tag_preferences.0.tag.name', 'Law')
+            ->assertJsonPath('0.tag_preferences.1.tag.name', 'Medicine');
+    }
+
+    public function test_random_selections_only_add_the_missing_number_of_offered_tags(): void
+    {
+        AppSetting::set('current_phase', 'conference');
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $offered = [];
+        foreach (range(1, 8) as $i) {
+            $tag = Tag::create(['name' => "Tag $i", 'slug' => "tag-$i"]);
+            $consultant = User::factory()->create(['role' => User::ROLE_CONSULTANT]);
+            Topic::create(['title' => "Talk $i", 'consultant_id' => $consultant->id, 'tag_id' => $tag->id]);
+            $offered[] = $tag->id;
+        }
+        [$none, $four, $full] = User::factory()->count(3)->create(['role' => User::ROLE_STUDENT]);
+        foreach ([[$four, 4], [$full, 6]] as [$student, $count]) {
+            foreach (range(1, $count) as $priority) {
+                $student->tagPreferences()->create(['tag_id' => $offered[$priority - 1], 'priority' => $priority]);
+            }
+        }
+        $fullBefore = $full->tagPreferences()->pluck('id')->all();
+
+        $this->actingAs($admin, 'sanctum')->postJson('/api/admin/students/random-selections')->assertOk();
+
+        foreach ([$none, $four, $full] as $student) {
+            $preferences = $student->tagPreferences()->orderBy('priority')->get();
+            $this->assertSame(range(1, 6), $preferences->pluck('priority')->all());
+            $this->assertCount(6, $preferences->pluck('tag_id')->unique()->intersect($offered));
+        }
+        $this->assertSame(
+            array_slice($offered, 0, 4),
+            $four->tagPreferences()->orderBy('priority')->limit(4)->pluck('tag_id')->all()
+        );
+        $this->assertSame($fullBefore, $full->tagPreferences()->pluck('id')->all());
+    }
+
+    public function test_random_selections_keep_existing_choices_when_no_tag_is_offered(): void
+    {
+        AppSetting::set('current_phase', 'conference');
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $tag = Tag::create(['name' => 'No talks', 'slug' => 'no-talks']);
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+        $student->tagPreferences()->create(['tag_id' => $tag->id, 'priority' => 1]);
+
+        $this->actingAs($admin, 'sanctum')->postJson('/api/admin/students/random-selections')->assertStatus(422);
+
+        $this->assertSame(1, $student->tagPreferences()->count());
+    }
+
+    public function test_random_selections_are_refused_before_the_selection_phase_is_over(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        foreach (['preparation', 'selection'] as $phase) {
+            AppSetting::set('current_phase', $phase);
+
+            $this->actingAs($admin, 'sanctum')->postJson('/api/admin/students/random-selections')->assertForbidden();
+        }
+    }
+
+    public function test_non_admin_cannot_assign_random_selections(): void
+    {
+        $student = User::factory()->create(['role' => User::ROLE_STUDENT]);
+
+        $this->actingAs($student, 'sanctum')->postJson('/api/admin/students/random-selections')->assertForbidden();
     }
 }

@@ -261,6 +261,7 @@ function AdminDashboard({ name }: { name: string }) {
 
   const navItems: { label: string; to: string }[] = [
     { label: t('admin.studentsOverview'), to: '/admin/students' },
+    { label: t('admin.topicAssignment'), to: '/admin/topic-assignment' },
     { label: t('admin.consultantsOverview'), to: '/admin/consultants' },
     { label: t('admin.topicsOverview'), to: '/admin/topics' },
     { label: t('admin.scheduleOverview'), to: '/admin/schedule' },

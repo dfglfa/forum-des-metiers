@@ -117,6 +117,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(StudentTagPreference::class, 'student_id');
     }
 
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(StudentAssignment::class, 'student_id');
+    }
+
     public function schedule(): HasMany
     {
         return $this->hasMany(StudentSchedule::class, 'student_id');

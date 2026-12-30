@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminConsultantParticipationController;
+use App\Http\Controllers\AdminAssignmentController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AdminEventDetailsController;
 use App\Http\Controllers\AdminEventTextsController;
@@ -109,6 +110,8 @@ Route::prefix('consultant')->middleware('auth:sanctum')->group(function () {
 Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group(function () {
     Route::get('students', [AdminController::class, 'students']);
     Route::delete('students/{id}', [AdminController::class, 'destroyStudent'])->whereNumber('id');
+    Route::post('students/random-selections', [AdminController::class, 'assignRandomSelections']);
+    Route::post('students/assignments', [AdminAssignmentController::class, 'store']);
     Route::post('students/import', [AdminStudentImportController::class, 'import']);
     Route::get('consultants', [AdminController::class, 'consultants']);
     Route::get('consultants/export', AdminConsultantExportController::class);

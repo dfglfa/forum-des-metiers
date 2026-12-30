@@ -53,7 +53,23 @@ export interface AdminConsultantDetail {
   topics: AdminConsultantTopic[]
 }
 
-export async function fetchAdminStudents(): Promise<User[]> {
+export interface AdminStudent extends User {
+  /** Ordered by priority, most preferred first. */
+  tag_preferences: { id: number; tag_id: number; tag: Tag }[]
+  /** The topics the student attends; empty until they have been assigned. */
+  assignments: { id: number; tag_id: number; tag: Tag; slot_option: { start_time: string; end_time: string } }[]
+}
+
+export async function assignTopics(): Promise<{ incomplete_count: number }> {
+  const { data } = await client.post('/admin/students/assignments')
+  return data
+}
+
+export async function assignRandomSelections(): Promise<void> {
+  await client.post('/admin/students/random-selections')
+}
+
+export async function fetchAdminStudents(): Promise<AdminStudent[]> {
   const { data } = await client.get('/admin/students')
   return data
 }
