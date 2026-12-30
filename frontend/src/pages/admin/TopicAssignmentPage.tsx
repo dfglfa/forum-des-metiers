@@ -7,6 +7,7 @@ import type { AppConfig } from '../../api/config'
 import { MAX_TAG_SELECTIONS } from '../../api/studentSelection'
 import { useSortableData } from '../../hooks/useSortableData'
 import SortableHeader from '../../components/SortableHeader'
+import { isVoluntaryClass } from '../../utils/isVoluntaryClass'
 import styles from './AdminListPage.module.css'
 import TopBar from '../../components/TopBar'
 import ConfirmDialog from '../../components/ConfirmDialog'
@@ -187,7 +188,7 @@ function AssignmentTable({ dataPromise }: { dataPromise: Promise<[AdminStudent[]
     {confirmRandom && (
       <ConfirmDialog
         title={t('admin.randomSelections.dialogTitle')}
-        description={t('admin.randomSelections.dialogDesc', { count: students.filter(s => s.tag_preferences.length < MAX_TAG_SELECTIONS).length })}
+        description={t('admin.randomSelections.dialogDesc', { count: students.filter(s => !isVoluntaryClass(s.class) && s.tag_preferences.length < MAX_TAG_SELECTIONS).length })}
         warning={t('admin.randomSelections.dialogWarning')}
         cancelLabel={t('admin.phase.cancel')}
         confirmLabel={busy ? t('admin.randomSelections.assigning') : t('admin.randomSelections.confirm')}

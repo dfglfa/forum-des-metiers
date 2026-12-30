@@ -23,7 +23,8 @@ class AdminController extends Controller
 
     /**
      * Fills every student's selection up to the maximum with random tags that have at least one talk
-     * taking place. Tags the student chose themselves stay, ahead of the random ones.
+     * taking place. Tags the student chose themselves stay, ahead of the random ones. Students for whom
+     * taking part is voluntary are left alone: they attend only what they picked.
      */
     public function assignRandomSelections(): JsonResponse
     {
@@ -41,7 +42,7 @@ class AdminController extends Controller
         DB::transaction(function () use ($tagIds) {
             $students = User::where('role', User::ROLE_STUDENT)->with('tagPreferences')->get();
 
-            foreach ($students as $student) {
+            foreach ($students->reject->participationIsVoluntary() as $student) {
                 $chosen = $student->tagPreferences;
                 $missing = max(0, StudentSelectionController::MAX_SELECTIONS - $chosen->count());
                 $lastPriority = (int) $chosen->max('priority');

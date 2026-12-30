@@ -11,9 +11,12 @@ import { buildSlotGroups, fetchConsultantSession } from '../api/session'
 import { fetchSlotOptions } from '../api/slotOptions'
 import type { StudentSelectionData } from '../api/studentSelection'
 import { fetchStudentSelection } from '../api/studentSelection'
+import { fetchConsultantSchedule } from '../api/consultantSchedule'
+import type { ConsultantScheduleEntry } from '../api/consultantSchedule'
 import { fetchStudentSchedule } from '../api/studentSchedule'
 import type { StudentScheduleEntry } from '../api/studentSchedule'
 import TopBar from '../components/TopBar'
+import { isVoluntaryClass } from '../utils/isVoluntaryClass'
 import { useAuth } from '../contexts/AuthContext'
 import { formatPhaseDate } from '../utils/formatPhaseDate'
 import type { FormHandle } from '../utils/formHandle'
@@ -54,7 +57,7 @@ const STUDENT_GREETING_KEYS = {
 // Classes starting with "T" are the "Terminale", for which participation is voluntary.
 function ParticipationNotice({ className }: { className: string | null }) {
   if (!className) return null
-  const key = className.toUpperCase().startsWith('T') ? 'dashboard.participationVoluntary' : 'dashboard.participationMandatory'
+  const key = isVoluntaryClass(className) ? 'dashboard.participationVoluntary' : 'dashboard.participationMandatory'
   return (
     <p className={styles.subtitle}>
       <Trans i18nKey={key} values={{ className }} components={{ strong: <strong /> }} />
@@ -191,6 +194,7 @@ function ConsultantDashboard({ name }: { name: string }) {
   const { t } = useTranslation()
   const config = use(configPromise)
   const isConference = config.current_phase === 'conference'
+  const [schedulePromise] = useState(fetchConsultantSchedule)
 
   return (
     <div className={styles.cardWide}>
@@ -202,6 +206,9 @@ function ConsultantDashboard({ name }: { name: string }) {
             {(t('dashboard.consultantConferenceActions', { returnObjects: true }) as string[])
               .map((item, i) => <li key={i}>{item}</li>)}
           </ul>
+          <Suspense fallback={null}>
+            <ConsultantSchedule schedulePromise={schedulePromise} />
+          </Suspense>
         </>
       ) : (
         <p className={styles.subtitle}>{t('dashboard.consultantIntro')}</p>
@@ -210,6 +217,42 @@ function ConsultantDashboard({ name }: { name: string }) {
         <ConsultantSections config={config} sessionReadOnly={isConference} />
       </Suspense>
     </div>
+  )
+}
+
+function ConsultantSchedule({ schedulePromise }: { schedulePromise: Promise<ConsultantScheduleEntry[]> }) {
+  const { t } = useTranslation()
+  const schedule = use(schedulePromise)
+
+  if (schedule.length === 0) return null
+
+  return (
+    <>
+      <h3 className={styles.sectionHeading}>{t('dashboard.scheduleTitle')}</h3>
+      <ol className={styles.schedule}>
+        {schedule.map(entry => (
+          <li key={entry.start_time} className={styles.scheduleEntry}>
+            <span className={styles.scheduleTime}>{entry.start_time}–{entry.end_time}</span>
+            <div>
+              <div className={styles.scheduleTopic}>{entry.topic}</div>
+              <div>{t('dashboard.scheduleRoom')}: {entry.room || t('dashboard.scheduleRoomOpen')}</div>
+              {entry.students.length === 0 ? (
+                <div>{t('dashboard.scheduleNoStudents')}</div>
+              ) : (
+                <details>
+                  <summary>{t('dashboard.scheduleStudents', { count: entry.students.length })}</summary>
+                  <ul>
+                    {entry.students.map((s, i) => (
+                      <li key={i}>{[s.last_name, s.first_name].filter(Boolean).join(', ')}{s.class && ` (${s.class})`}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </>
   )
 }
 

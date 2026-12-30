@@ -9,6 +9,11 @@ class StudentAssignment extends Model
 {
     protected $fillable = ['student_id', 'tag_id', 'slot_option_id'];
 
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_id');
+    }
+
     public function slotOption(): BelongsTo
     {
         return $this->belongsTo(SlotOption::class);

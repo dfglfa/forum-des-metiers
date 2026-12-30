@@ -223,6 +223,22 @@ class AdminControllerTest extends TestCase
         $this->assertSame($fullBefore, $full->tagPreferences()->pluck('id')->all());
     }
 
+    public function test_random_selections_skip_terminale_classes(): void
+    {
+        AppSetting::set('current_phase', 'conference');
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $tag = Tag::create(['name' => 'Law', 'slug' => 'law']);
+        $consultant = User::factory()->create(['role' => User::ROLE_CONSULTANT]);
+        Topic::create(['title' => 'Talk', 'consultant_id' => $consultant->id, 'tag_id' => $tag->id]);
+        $terminale = User::factory()->create(['role' => User::ROLE_STUDENT, 'class' => 'T2']);
+        $premiere = User::factory()->create(['role' => User::ROLE_STUDENT, 'class' => '1B']);
+
+        $this->actingAs($admin, 'sanctum')->postJson('/api/admin/students/random-selections')->assertOk();
+
+        $this->assertSame(0, $terminale->tagPreferences()->count());
+        $this->assertSame(1, $premiere->tagPreferences()->count());
+    }
+
     public function test_random_selections_keep_existing_choices_when_no_tag_is_offered(): void
     {
         AppSetting::set('current_phase', 'conference');

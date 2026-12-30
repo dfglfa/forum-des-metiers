@@ -21,20 +21,30 @@ class AdminAssignmentController extends Controller
             return response()->json(['message' => __('messages.assignment_only_after_selection_phase')], 403);
         }
 
-        $seats = $this->seats();
+        [$seats, $speakers] = $this->sessions();
         if ($seats === []) {
             return response()->json(['message' => __('messages.no_sessions_to_assign')], 422);
         }
 
         $topicsPerStudent = (int) AppSetting::get('assigned_tags_count', 4);
 
-        $preferences = User::where('role', User::ROLE_STUDENT)
+        $students = User::where('role', User::ROLE_STUDENT)
             ->with(['tagPreferences' => fn ($q) => $q->orderBy('priority')])
-            ->get()
+            ->get();
+
+        $preferences = $students
             ->mapWithKeys(fn (User $student) => [$student->id => $student->tagPreferences->pluck('tag_id')->all()])
             ->all();
 
-        $assigned = $assigner->assign($preferences, $seats, $topicsPerStudent);
+        $voluntary = $students->filter->participationIsVoluntary()->pluck('id')->all();
+
+        $assigned = $assigner->assign($preferences, $seats, $topicsPerStudent, $speakers, $voluntary);
+
+        // How many topics each student should end up with: voluntary ones only as many as they chose.
+        $expected = array_map(fn () => $topicsPerStudent, $preferences);
+        foreach ($voluntary as $id) {
+            $expected[$id] = min($topicsPerStudent, count($preferences[$id]));
+        }
 
         $now = now();
         $rows = [];
@@ -59,7 +69,10 @@ class AdminAssignmentController extends Controller
 
         return response()->json([
             // Students for whom there were not enough free seats.
-            'incomplete_count' => count(array_filter($assigned, fn (array $s) => count($s) < $topicsPerStudent)),
+            'incomplete_count' => count(array_filter(
+                array_keys($assigned),
+                fn (int $id) => count($assigned[$id]) < $expected[$id],
+            )),
         ]);
     }
 
@@ -67,9 +80,10 @@ class AdminAssignmentController extends Controller
      * A topic takes place in every presentation slot for which one of its participating speakers
      * signed up, with the capacity of the topic's room.
      *
-     * @return array<int, array<int, int>> [tag id => [slot id => capacity]]
+     * @return array{0: array<int, array<int, int>>, 1: array<int, array<int, int>>}
+     *         Capacity and number of speakers, both as [tag id => [slot id => number]].
      */
-    private function seats(): array
+    private function sessions(): array
     {
         $slotIds = SlotOption::where('kind', SlotOption::KIND_PRESENTATION)->pluck('id');
         $capacities = Tag::pluck('capacity', 'id');
@@ -79,14 +93,16 @@ class AdminAssignmentController extends Controller
             ->get();
 
         $seats = [];
+        $speakers = [];
         foreach ($topics as $topic) {
             foreach ($slotIds as $slotId) {
                 if (in_array("in_person_{$slotId}", $topic->selected_slots ?? [], true)) {
                     $seats[$topic->tag_id][$slotId] = (int) $capacities[$topic->tag_id];
+                    $speakers[$topic->tag_id][$slotId] = ($speakers[$topic->tag_id][$slotId] ?? 0) + 1;
                 }
             }
         }
 
-        return $seats;
+        return [$seats, $speakers];
     }
 }

@@ -191,6 +191,8 @@ export interface AdminScheduleRow {
   capacity: number
   /** Students who chose this topic, at any priority. */
   interested_count: number
+  /** Assigned students per slot, in the order of AdminSchedule.slots. */
+  student_counts: number[]
   /** Speakers per slot, in the order of AdminSchedule.slots. */
   speakers: AdminScheduleSpeaker[][]
 }

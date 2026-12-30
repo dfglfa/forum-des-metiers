@@ -54,6 +54,22 @@ class AdminAssignmentControllerTest extends TestCase
             ->assertJsonStructure([['assignments' => [['slot_option' => ['start_time', 'end_time']]]]]);
     }
 
+    public function test_terminale_students_get_at_most_their_own_choices(): void
+    {
+        AppSetting::set('current_phase', 'conference');
+        $tags = array_map(fn (string $name) => $this->offer($name), ['a', 'b', 'c', 'd', 'e']);
+        $chooser = User::factory()->create(['role' => User::ROLE_STUDENT, 'class' => 'T1']);
+        $chooser->tagPreferences()->create(['tag_id' => $tags[0]->id, 'priority' => 1]);
+        $silent = User::factory()->create(['role' => User::ROLE_STUDENT, 'class' => 'T1']);
+
+        // Neither counts as incomplete: they got everything they asked for.
+        $this->actingAs($this->user(User::ROLE_ADMIN), 'sanctum')->postJson('/api/admin/students/assignments')
+            ->assertOk()->assertJsonPath('incomplete_count', 0);
+
+        $this->assertSame([$tags[0]->id], $chooser->assignments()->pluck('tag_id')->all());
+        $this->assertSame(0, $silent->assignments()->count());
+    }
+
     public function test_it_is_refused_before_the_selection_phase_is_over(): void
     {
         AppSetting::set('current_phase', 'selection');

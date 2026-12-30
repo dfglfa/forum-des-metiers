@@ -565,3 +565,9 @@
   font-weight: 700;
   white-space: nowrap;
 }
+
+.studentCount {
+  margin-top: 0.25rem;
+  font-weight: 700;
+  color: #4338ca;
+}

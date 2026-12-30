@@ -15,6 +15,8 @@ import { fetchConfig } from '../api/config'
 import type { AppConfig } from '../api/config'
 import { SessionReadOnly } from './ConsultantSessionPage'
 import styles from './SelectTagsPage.module.css'
+import { useAuth } from '../contexts/AuthContext'
+import { isVoluntaryClass } from '../utils/isVoluntaryClass'
 import TopBar from '../components/TopBar'
 
 // Points at the column the topic moves to: sideways, or up/down once the columns stack (see CSS).
@@ -55,11 +57,13 @@ function TagBrowserContent({
   dataPromise: Promise<[StudentTag[], StudentSelectionData, StudentTopic[], SlotOption[]]>
 }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const [tags, initialSelection, topics, slotOptions] = use(dataPromise)
   const slotGroups = buildSlotGroups(slotOptions, t)
   const topicsById = new Map(topics.map(topic => [topic.id, topic]))
 
   const [selectedIds, setSelectedIds] = useState<number[]>(initialSelection.tag_ids)
+  const [savedIds, setSavedIds] = useState<number[]>(initialSelection.tag_ids)
   const [expandedId, setExpandedId] = useState<number | null>(null)
   const [dragIndex, setDragIndex] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -91,14 +95,17 @@ function TagBrowserContent({
   }
 
   const canSave = selectedIds.length >= MIN_TAG_SELECTIONS && selectedIds.length <= MAX_TAG_SELECTIONS
+  // Order counts too: it is the priority.
+  const unsaved = selectedIds.join() !== savedIds.join()
 
   async function handleSave() {
-    if (!canSave) return
+    if (!canSave || !unsaved) return
     setBusy(true)
     setSuccess(false)
     setError(null)
     try {
       await saveStudentSelection(selectedIds)
+      setSavedIds(selectedIds)
       setSuccess(true)
     } catch {
       setError(t('dashboard.selectionErrorSave'))
@@ -178,8 +185,15 @@ function TagBrowserContent({
           })}
         </div>
         <p className={styles.priorityNote}>{t('dashboard.selectionPriorityNote')}</p>
+        {!isVoluntaryClass(user?.class) && (
+          <p className={styles.priorityNote}><strong>{t('dashboard.selectionMissingNote')}</strong></p>
+        )}
         <div className={styles.footer}>
-          <button className={styles.saveBtn} onClick={handleSave} disabled={busy || !canSave}>
+          <button
+            className={`${styles.saveBtn} ${unsaved && canSave && !busy ? styles.saveBtnPulse : ''}`}
+            onClick={handleSave}
+            disabled={busy || !canSave || !unsaved}
+          >
             {busy ? t('dashboard.selectionSaving') : t('dashboard.selectionSave')}
           </button>
         </div>

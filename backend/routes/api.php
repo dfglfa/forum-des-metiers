@@ -36,6 +36,7 @@ use App\Http\Controllers\Auth\ConsultantLoginController;
 use App\Http\Controllers\Auth\StudentLoginController;
 use App\Http\Controllers\ConsultantDirectoryController;
 use App\Http\Controllers\ConsultantProfileController;
+use App\Http\Controllers\ConsultantScheduleController;
 use App\Http\Controllers\ConsultantSessionController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SlotOptionController;
@@ -103,6 +104,7 @@ Route::get('consultant-directory', [ConsultantDirectoryController::class, 'index
 Route::prefix('consultant')->middleware('auth:sanctum')->group(function () {
     Route::get('profile', [ConsultantProfileController::class, 'show']);
     Route::post('profile', [ConsultantProfileController::class, 'update']);
+    Route::get('schedule', [ConsultantScheduleController::class, 'show']);
     Route::get('session', [ConsultantSessionController::class, 'show']);
     Route::post('session', [ConsultantSessionController::class, 'update']);
 });

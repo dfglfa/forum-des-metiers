@@ -65,6 +65,37 @@ class TopicAssignerTest extends TestCase
         $this->assertGreaterThanOrEqual(3, min($counts));
     }
 
+    public function test_students_are_spread_in_proportion_to_the_speakers_per_slot(): void
+    {
+        $preferences = array_fill_keys(range(1, 60), [1]);
+
+        $result = (new TopicAssigner())->assign($preferences, [1 => [1 => 100, 2 => 100, 3 => 100]], 1, [1 => [1 => 1, 2 => 3, 3 => 2]]);
+
+        $perSlot = array_count_values(array_map(fn (array $schedule) => $schedule[1], $result));
+        ksort($perSlot);
+        $this->assertSame([1 => 10, 2 => 30, 3 => 20], $perSlot);
+    }
+
+    public function test_the_first_student_goes_to_the_slot_with_more_speakers(): void
+    {
+        $result = (new TopicAssigner())->assign([7 => [1]], [1 => [1 => 9, 2 => 9]], 1, [1 => [1 => 1, 2 => 2]]);
+
+        $this->assertSame([1 => 2], $result[7]);
+    }
+
+    public function test_voluntary_students_only_get_topics_they_chose(): void
+    {
+        $seats = $this->seats(range(1, 6), 30);
+        $seats[2] = array_fill_keys([1, 2, 3, 4], 0);
+
+        $result = (new TopicAssigner())->assign([7 => [1, 2, 3], 8 => [], 9 => [1]], $seats, 4, [], [7, 8, 9]);
+
+        // Tag 2 is full and is not replaced; no choice, no topic.
+        $this->assertEqualsCanonicalizing([1, 3], array_keys($result[7]));
+        $this->assertSame([], $result[8]);
+        $this->assertSame([1], array_keys($result[9]));
+    }
+
     public function test_nobody_gets_a_second_topic_before_everybody_has_a_first_one(): void
     {
         $result = (new TopicAssigner())->assign(array_fill_keys(range(1, 4), [1, 2]), [1 => [1 => 2], 2 => [2 => 2]], 2);

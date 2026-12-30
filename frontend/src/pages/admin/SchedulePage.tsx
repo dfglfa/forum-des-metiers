@@ -79,6 +79,9 @@ function ScheduleRow({ row }: { row: AdminScheduleRow }) {
       {row.speakers.map((speakers, i) => (
         <td key={i} className={styles.speakerCell}>
           {speakers.length === 0 ? '—' : speakers.map(speaker => <div key={speaker.id}><SpeakerLink speaker={speaker} /></div>)}
+          {(speakers.length > 0 || row.student_counts[i] > 0) && (
+            <div className={styles.studentCount}>{t('admin.schedule.students', { count: row.student_counts[i] })}</div>
+          )}
         </td>
       ))}
       <td>

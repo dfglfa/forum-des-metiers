@@ -12,20 +12,36 @@ use SplMinHeap;
  * gets their n-th topic before anybody gets their (n+1)-th. The student at the head gets the next
  * topic on their list; if that one has no seat left, they stay at the head and try the one after it:
  * first their own choices by priority, then all other topics in random order.
+ *
+ * Within a topic the student goes to the session with the fewest students per speaker, so sessions
+ * with more speakers get more students.
+ *
+ * Students taking part voluntarily only ever get topics they chose, so they may end up with fewer
+ * than the others, or with none.
  */
 class TopicAssigner
 {
     /** @var array<int, array<int, int>> Free seats as [tag id => [slot id => seats]]. */
     private array $seats = [];
 
+    /** @var array<int, array<int, int>> [tag id => [slot id => seats]] before anyone was booked. */
+    private array $capacity = [];
+
+    /** @var array<int, array<int, int>> [tag id => [slot id => number of speakers]] */
+    private array $speakers = [];
+
     /**
      * @param array<int, int[]> $preferences [student id => tag ids, most preferred first]
      * @param array<int, array<int, int>> $seats [tag id => [slot id => capacity]]
+     * @param array<int, array<int, int>> $speakers [tag id => [slot id => number of speakers]];
+     *        a session not listed counts as having one.
+     * @param int[] $voluntary Ids of the students who get no topics beyond their own choices.
      * @return array<int, array<int, int>> [student id => [tag id => slot id]]
      */
-    public function assign(array $preferences, array $seats, int $topicsPerStudent): array
+    public function assign(array $preferences, array $seats, int $topicsPerStudent, array $speakers = [], array $voluntary = []): array
     {
-        $this->seats = $seats;
+        $this->seats = $this->capacity = $seats;
+        $this->speakers = $speakers;
         $assigned = array_fill_keys(array_keys($preferences), []);
         $candidates = [];
 
@@ -35,10 +51,11 @@ class TopicAssigner
         $place = 0;
         $ids = array_keys($preferences);
         shuffle($ids);
+        $voluntary = array_flip($voluntary);
         foreach ($ids as $id) {
             $queue->insert([0, $place++, $id]);
 
-            $others = array_diff(array_keys($seats), $preferences[$id]);
+            $others = isset($voluntary[$id]) ? [] : array_diff(array_keys($seats), $preferences[$id]);
             shuffle($others);
             $candidates[$id] = array_merge($preferences[$id], $others);
         }
@@ -65,14 +82,21 @@ class TopicAssigner
     }
 
     /**
-     * Adds a topic to a student's schedule. The student's other topics may move to another slot to
-     * make room for it.
+     * Adds a topic to a student's schedule, in the best slot the student still has free. Only if
+     * there is none with a free seat, the student's other topics move to make room.
      *
      * @param array<int, int> $schedule [tag id => slot id]
      * @return array<int, int>|null The new schedule, or null if the topic cannot be fitted in.
      */
     private function book(array $schedule, int $tagId): ?array
     {
+        $direct = $this->slotsFor($tagId, array_fill_keys($schedule, true));
+        if ($direct !== []) {
+            $this->seats[$tagId][$direct[0]]--;
+
+            return $schedule + [$tagId => $direct[0]];
+        }
+
         foreach ($schedule as $tag => $slot) {
             $this->seats[$tag][$slot]++;
         }
@@ -88,7 +112,7 @@ class TopicAssigner
 
     /**
      * Finds a different slot with a free seat for each of the tags (backtracking; there are only a
-     * handful of each). Emptier sessions are tried first, which spreads students over the slots.
+     * handful of each).
      *
      * @param int[] $tags
      * @param array<int, true> $taken Slots already used by this student.
@@ -101,10 +125,7 @@ class TopicAssigner
         }
 
         $tag = array_shift($tags);
-        $free = array_filter($this->seats[$tag] ?? [], fn (int $seats, int $slot) => $seats > 0 && ! isset($taken[$slot]), ARRAY_FILTER_USE_BOTH);
-        arsort($free);
-
-        foreach (array_keys($free) as $slot) {
+        foreach ($this->slotsFor($tag, $taken) as $slot) {
             $rest = $this->place($tags, $taken + [$slot => true]);
             if ($rest !== null) {
                 return [$tag => $slot] + $rest;
@@ -112,5 +133,30 @@ class TopicAssigner
         }
 
         return null;
+    }
+
+    /**
+     * The topic's slots that have a free seat and are not taken, best first: fewest students per
+     * speaker, then most speakers.
+     *
+     * @param array<int, true> $taken
+     * @return int[]
+     */
+    private function slotsFor(int $tag, array $taken): array
+    {
+        $slots = array_keys(array_filter(
+            $this->seats[$tag] ?? [],
+            fn (int $seats, int $slot) => $seats > 0 && ! isset($taken[$slot]),
+            ARRAY_FILTER_USE_BOTH,
+        ));
+
+        $students = fn (int $slot) => $this->capacity[$tag][$slot] - $this->seats[$tag][$slot];
+        $speakers = fn (int $slot) => $this->speakers[$tag][$slot] ?? 1;
+
+        // students(a)/speakers(a) <=> students(b)/speakers(b), without fractions.
+        usort($slots, fn (int $a, int $b) => ($students($a) * $speakers($b) <=> $students($b) * $speakers($a))
+            ?: $speakers($b) <=> $speakers($a));
+
+        return $slots;
     }
 }

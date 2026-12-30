@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\SlotOption;
+use App\Models\StudentAssignment;
 use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
@@ -24,8 +25,13 @@ class AdminScheduleController extends Controller
             ->sortBy(fn (User $u) => mb_strtolower($u->name))
             ->values();
 
+        $attendance = StudentAssignment::selectRaw('tag_id, slot_option_id, count(*) as students')
+            ->groupBy('tag_id', 'slot_option_id')
+            ->get()
+            ->mapWithKeys(fn (StudentAssignment $a) => ["{$a->tag_id}-{$a->slot_option_id}" => (int) $a->students]);
+
         // Each student can name a tag only once, so preferences per tag are interested students.
-        $rows = Tag::withCount('studentPreferences')->orderBy('name')->get()->map(function (Tag $tag) use ($slots, $speakers) {
+        $rows = Tag::withCount('studentPreferences')->orderBy('name')->get()->map(function (Tag $tag) use ($slots, $speakers, $attendance) {
             $inTag = $speakers->filter(fn (User $u) => $u->topics->first()?->tag_id === $tag->id);
 
             return [
@@ -34,6 +40,8 @@ class AdminScheduleController extends Controller
                 'room' => $tag->room,
                 'capacity' => $tag->capacity,
                 'interested_count' => $tag->student_preferences_count,
+                // Assigned students per slot, in the same order as "slots".
+                'student_counts' => $slots->map(fn (SlotOption $slot) => $attendance->get("{$tag->id}-{$slot->id}", 0)),
                 // One list of speakers per slot, in the same order as "slots".
                 'speakers' => $slots->map(fn (SlotOption $slot) => $inTag
                     ->filter(fn (User $u) => in_array("in_person_{$slot->id}", $u->topics->first()->selected_slots ?? [], true))

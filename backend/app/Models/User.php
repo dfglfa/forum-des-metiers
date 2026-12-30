@@ -75,6 +75,12 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->role === self::ROLE_GUEST;
     }
 
+    /** Taking part is voluntary for the Terminale classes (T1, T2, …). */
+    public function participationIsVoluntary(): bool
+    {
+        return str_starts_with(mb_strtoupper((string) $this->class), 'T');
+    }
+
     protected function name(): Attribute
     {
         return Attribute::make(
