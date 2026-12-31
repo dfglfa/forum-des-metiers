@@ -10,7 +10,7 @@ import { fetchSeries } from '../api/series'
 import { buildSlotGroups, fetchConsultantSession } from '../api/session'
 import { fetchSlotOptions } from '../api/slotOptions'
 import type { StudentSelectionData } from '../api/studentSelection'
-import { fetchStudentSelection } from '../api/studentSelection'
+import { fetchStudentSelection, MAX_TAG_SELECTIONS } from '../api/studentSelection'
 import { fetchConsultantSchedule } from '../api/consultantSchedule'
 import type { ConsultantScheduleEntry } from '../api/consultantSchedule'
 import { fetchStudentSchedule } from '../api/studentSchedule'
@@ -113,6 +113,7 @@ function StudentDashboard({ name, className }: { name: string; className: string
     <div className={styles.card}>
       <img className={styles.banner} src={mainImage} alt="" />
       <h2 className={styles.greeting}>{greeting}</h2>
+      <p className={styles.subtitle}>{t('dashboard.welcome')}</p>
       <ParticipationNotice className={className} />
       <Suspense fallback={null}>
         <StudentSelectionSummary config={config} selectionPromise={selectionPromise} />
@@ -130,14 +131,15 @@ function StudentSchedule({ schedulePromise }: { schedulePromise: Promise<Student
   if (schedule.length === 0) {
     const actions = t('dashboard.studentConferenceActions', { returnObjects: true }) as string[]
     return (
-      <ul className={styles.actionList}>
-        {actions.map((item, i) => <li key={i}>{item}</li>)}
-      </ul>
+      <div className={styles.paragraphs}>
+        {actions.map((item, i) => <p key={i}>{item}</p>)}
+      </div>
     )
   }
 
   return (
     <>
+      <p className={styles.subtitle}>{t('dashboard.scheduleIntro')}</p>
       <h3 className={styles.sectionHeading}>{t('dashboard.scheduleTitle')}</h3>
       <ol className={styles.schedule}>
         {schedule.map(entry => (
@@ -170,6 +172,7 @@ function StudentSelectionSummary({
   const { t } = useTranslation()
   const selection = use(selectionPromise)
   const count = selection.tag_ids.length
+  const missing = MAX_TAG_SELECTIONS - count
 
   const startDate = config.selection_phase_start ? formatPhaseDate(config.selection_phase_start, false) : null
   const endDate = config.conference_phase_start ? formatPhaseDate(config.conference_phase_start, false) : null
@@ -184,8 +187,20 @@ function StudentSelectionSummary({
             : t('dashboard.selectionPhaseInfoUnknown')}
       </p>
       <p className={styles.subtitle}>
-        {count > 0 ? t('dashboard.selectionCount', { count }) : t('dashboard.selectionCountNone')}
-      </p>      
+        <Trans i18nKey="dashboard.selectionPhaseExplanation" components={{ strong: <strong /> }} />
+      </p>
+      <p className={styles.subtitle}>
+        {count === 0 ? (
+          t('dashboard.selectionNone')
+        ) : missing <= 0 ? (
+          <>
+            {t('dashboard.selectionComplete', { max: MAX_TAG_SELECTIONS })}{' '}
+            <span className={styles.checkMark} aria-hidden="true">✓</span>
+          </>
+        ) : missing === 1
+          ? t('dashboard.selectionOneMissing', { count })
+          : t('dashboard.selectionIncomplete', { count, missing })}
+      </p>
     </>
   )
 }

@@ -395,3 +395,23 @@
   font-size: 0.75rem;
   white-space: nowrap;
 }
+
+.checkMark {
+  color: #15803d;
+  font-weight: 700;
+}
+
+.paragraphs {
+  color: #6b7280;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0 0 1.5rem;
+}
+
+.paragraphs p {
+  margin: 0 0 0.5rem;
+}
+
+.paragraphs p:last-child {
+  margin-bottom: 0;
+}
