@@ -26,12 +26,14 @@ class AdminScheduleController extends Controller
             ->values();
 
         $attendance = StudentAssignment::selectRaw('tag_id, slot_option_id, count(*) as students')
+            ->whereHas('student', fn ($q) => $q->where('is_participating', true))
             ->groupBy('tag_id', 'slot_option_id')
             ->get()
             ->mapWithKeys(fn (StudentAssignment $a) => ["{$a->tag_id}-{$a->slot_option_id}" => (int) $a->students]);
 
         // Each student can name a tag only once, so preferences per tag are interested students.
-        $rows = Tag::withCount('studentPreferences')->orderBy('name')->get()->map(function (Tag $tag) use ($slots, $speakers, $attendance) {
+        $rows = Tag::withCount(['studentPreferences' => fn ($q) => $q->whereHas('student', fn ($s) => $s->where('is_participating', true))])
+            ->orderBy('name')->get()->map(function (Tag $tag) use ($slots, $speakers, $attendance) {
             $inTag = $speakers->filter(fn (User $u) => $u->topics->first()?->tag_id === $tag->id);
 
             return [

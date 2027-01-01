@@ -232,6 +232,11 @@ export default {
   admin: {
     studentsOverview: 'Élèves',
     topicAssignment: 'Attribution des sujets',
+    studentParticipation: {
+      markAbsent: 'Marquer comme non participant',
+      markPresent: 'Participe à nouveau',
+      error: 'Impossible d’enregistrer la participation.',
+    },
     studentDelete: {
       deleteButton: 'Supprimer',
       dialogTitle: 'Supprimer {{name}} ?',

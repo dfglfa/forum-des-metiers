@@ -146,6 +146,11 @@ export async function deleteStudent(id: number): Promise<void> {
   await client.delete(`/admin/students/${id}`)
 }
 
+export async function updateStudentParticipation(id: number, isParticipating: boolean): Promise<User> {
+  const { data } = await client.post(`/admin/students/${id}/participation`, { is_participating: isParticipating })
+  return data
+}
+
 export async function deleteConsultant(id: number): Promise<void> {
   await client.delete(`/admin/consultants/${id}`)
 }

@@ -48,7 +48,7 @@ class ConsultantScheduleController extends Controller
         ]));
     }
 
-    /** @return array{first_name: ?string, last_name: string, class: ?string} */
+    /** @return array{first_name: ?string, last_name: string, class: ?string, is_participating: bool} */
     private function studentRef(User $student): array
     {
         return [
@@ -56,6 +56,7 @@ class ConsultantScheduleController extends Controller
             // Accounts that only have a combined name.
             'last_name' => $student->last_name ?: $student->name,
             'class' => $student->class,
+            'is_participating' => $student->is_participating,
         ];
     }
 }

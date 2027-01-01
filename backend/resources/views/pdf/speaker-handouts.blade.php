@@ -20,6 +20,7 @@
     .schedule th, .schedule td { border: 0.8pt solid #000; padding: 0.45em 2mm; line-height: 1.1; word-wrap: break-word; }
     .students { height: 90mm; background-size: 100% 100%; background-repeat: no-repeat; }
     .student { margin-bottom: 0.4em; white-space: nowrap; }
+    .absent { text-decoration: line-through; }
     .compact .schedule th { font-size: 8pt; }
     .notice { margin-top: 4mm; }
     .foot { margin-top: 8mm; page-break-inside: avoid; }
@@ -75,8 +76,8 @@
                 <tr>
                     @foreach ($slots as $i => $time)
                         <td class="students" style="font-size: {{ $s['fontSize'] }}pt; @if (! $s['offered'][$i]) background-image: url('{{ $strike }}'); @endif">
-                            @foreach ($s['students'][$i] as $student)
-                                <div class="student">{{ $student }}</div>
+                            @foreach ($s['students'][$i] as $n => $student)
+                                <div class="student {{ $s['absent'][$i][$n] ? 'absent' : '' }}">{{ $student }}</div>
                             @endforeach
                         </td>
                     @endforeach

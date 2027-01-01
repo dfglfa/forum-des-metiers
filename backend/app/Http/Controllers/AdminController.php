@@ -40,7 +40,10 @@ class AdminController extends Controller
         }
 
         DB::transaction(function () use ($tagIds) {
-            $students = User::where('role', User::ROLE_STUDENT)->with('tagPreferences')->get();
+            $students = User::where('role', User::ROLE_STUDENT)
+                ->where('is_participating', true)
+                ->with('tagPreferences')
+                ->get();
 
             foreach ($students->reject->participationIsVoluntary() as $student) {
                 $chosen = $student->tagPreferences;

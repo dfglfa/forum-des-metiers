@@ -26,7 +26,8 @@ function StudentStats({ students }: { students: AdminStudent[] }) {
   }
   const classes = [...perClass].sort(([a], [b]) => a.localeCompare(b, i18n.language, { numeric: true }))
   const percentFormat = new Intl.NumberFormat(i18n.language, { style: 'percent', maximumFractionDigits: 1 })
-  const percent = percentFormat.format(neverLoggedIn / students.length)
+  const share = (count: number) => percentFormat.format(students.length ? count / students.length : 0)
+  const percent = share(neverLoggedIn)
   const perSelectionCount = Array.from({ length: MAX_TAG_SELECTIONS + 1 }, (_, n) =>
     students.filter(s => s.tag_preferences.length === n).length,
   )
@@ -54,7 +55,7 @@ function StudentStats({ students }: { students: AdminStudent[] }) {
         {perSelectionCount.map((count, n) => (
           <tr key={n}>
             <td>{n}</td>
-            <td>{count} ({percentFormat.format(count / students.length)})</td>
+            <td>{count} ({share(count)})</td>
           </tr>
         ))}
       </tbody>
@@ -123,7 +124,7 @@ function AssignmentTable({ dataPromise }: { dataPromise: Promise<[AdminStudent[]
 
   return (
     <>
-    <StudentStats students={students} />
+    <StudentStats students={students.filter(s => s.is_participating)} />
     {error && <p role="alert" className={styles.empty}>{error}</p>}
     {incomplete > 0 && <p role="alert" className={styles.empty}>{t('admin.assignTopics.incomplete', { count: incomplete })}</p>}
     {config.current_phase === 'conference' && (
@@ -149,7 +150,7 @@ function AssignmentTable({ dataPromise }: { dataPromise: Promise<[AdminStudent[]
         </thead>
         <tbody>
           {sorted.map(s => (
-            <tr key={s.id}>
+            <tr key={s.id} className={s.is_participating ? undefined : styles.absentRow}>
               <td>{s.last_name ?? '—'}</td>
               <td>{s.first_name ?? '—'}</td>
               <td>{s.class ?? '—'}</td>
@@ -188,7 +189,7 @@ function AssignmentTable({ dataPromise }: { dataPromise: Promise<[AdminStudent[]
     {confirmRandom && (
       <ConfirmDialog
         title={t('admin.randomSelections.dialogTitle')}
-        description={t('admin.randomSelections.dialogDesc', { count: students.filter(s => !isVoluntaryClass(s.class) && s.tag_preferences.length < MAX_TAG_SELECTIONS).length })}
+        description={t('admin.randomSelections.dialogDesc', { count: students.filter(s => s.is_participating && !isVoluntaryClass(s.class) && s.tag_preferences.length < MAX_TAG_SELECTIONS).length })}
         warning={t('admin.randomSelections.dialogWarning')}
         cancelLabel={t('admin.phase.cancel')}
         confirmLabel={busy ? t('admin.randomSelections.assigning') : t('admin.randomSelections.confirm')}

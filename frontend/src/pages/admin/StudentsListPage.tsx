@@ -1,7 +1,7 @@
 import { Suspense, use, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { deleteStudent, fetchAdminStudents } from '../../api/admin'
+import { deleteStudent, fetchAdminStudents, updateStudentParticipation } from '../../api/admin'
 import type { AdminStudent } from '../../api/admin'
 import { useSortableData } from '../../hooks/useSortableData'
 import SortableHeader from '../../components/SortableHeader'
@@ -41,6 +41,19 @@ function StudentTable({ dataPromise }: { dataPromise: Promise<AdminStudent[]> })
     }
   }
 
+  async function toggleParticipation(student: AdminStudent) {
+    setBusy(true)
+    setError(null)
+    try {
+      const { is_participating } = await updateStudentParticipation(student.id, !student.is_participating)
+      setStudents(prev => prev.map(s => s.id === student.id ? { ...s, is_participating } : s))
+    } catch {
+      setError(t('admin.studentParticipation.error'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   if (students.length === 0) {
     return <p className={styles.empty}>{t('admin.noData')}</p>
   }
@@ -61,13 +74,16 @@ function StudentTable({ dataPromise }: { dataPromise: Promise<AdminStudent[]> })
       </thead>
       <tbody>
         {sorted.map(s => (
-          <tr key={s.id}>
+          <tr key={s.id} className={s.is_participating ? undefined : styles.absentRow}>
             <td>{s.last_name ?? '—'}</td>
             <td>{s.first_name ?? '—'}</td>
             <td>{s.ldap_username ?? '—'}</td>
             <td>{s.class ?? '—'}</td>
             <td>{s.last_login_at ? new Date(s.last_login_at).toLocaleString() : t('admin.columns.neverLoggedIn')}</td>
-            <td>
+            <td className={styles.buttonCell}>
+              <button className={styles.tagEditBtn} disabled={busy} onClick={() => toggleParticipation(s)}>
+                {s.is_participating ? t('admin.studentParticipation.markAbsent') : t('admin.studentParticipation.markPresent')}
+              </button>
               <button className={styles.deleteBtn} onClick={() => setToDelete(s)}>
                 {t('admin.studentDelete.deleteButton')}
               </button>

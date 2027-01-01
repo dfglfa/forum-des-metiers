@@ -255,10 +255,12 @@ function ConsultantSchedule({ schedulePromise }: { schedulePromise: Promise<Cons
                 <div>{t('dashboard.scheduleNoStudents')}</div>
               ) : (
                 <details>
-                  <summary>{t('dashboard.scheduleStudents', { count: entry.students.length })}</summary>
+                  <summary>{t('dashboard.scheduleStudents', { count: entry.students.filter(s => s.is_participating).length })}</summary>
                   <ul>
                     {entry.students.map((s, i) => (
-                      <li key={i}>{[s.last_name, s.first_name].filter(Boolean).join(', ')}{s.class && ` (${s.class})`}</li>
+                      <li key={i} style={s.is_participating ? undefined : { textDecoration: 'line-through' }}>
+                        {[s.last_name, s.first_name].filter(Boolean).join(', ')}{s.class && ` (${s.class})`}
+                      </li>
                     ))}
                   </ul>
                 </details>

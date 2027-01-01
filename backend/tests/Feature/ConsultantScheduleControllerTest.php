@@ -35,8 +35,8 @@ class ConsultantScheduleControllerTest extends TestCase
             ->assertOk()
             ->assertExactJson([
                 ['start_time' => $first->start_time, 'end_time' => $first->end_time, 'topic' => 'Law', 'room' => 'A1', 'students' => [
-                    ['first_name' => 'Adam', 'last_name' => 'Abel', 'class' => '12a'],
-                    ['first_name' => 'Zoe', 'last_name' => 'Zander', 'class' => '12a'],
+                    ['first_name' => 'Adam', 'last_name' => 'Abel', 'class' => '12a', 'is_participating' => true],
+                    ['first_name' => 'Zoe', 'last_name' => 'Zander', 'class' => '12a', 'is_participating' => true],
                 ]],
                 ['start_time' => $second->start_time, 'end_time' => $second->end_time, 'topic' => 'Law', 'room' => 'A1', 'students' => []],
             ]);

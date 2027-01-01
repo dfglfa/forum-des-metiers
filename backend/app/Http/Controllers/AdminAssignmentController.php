@@ -29,6 +29,7 @@ class AdminAssignmentController extends Controller
         $topicsPerStudent = (int) AppSetting::get('assigned_tags_count', 4);
 
         $students = User::where('role', User::ROLE_STUDENT)
+            ->where('is_participating', true)
             ->with(['tagPreferences' => fn ($q) => $q->orderBy('priority')])
             ->get();
 

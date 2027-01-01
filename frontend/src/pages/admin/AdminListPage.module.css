@@ -571,3 +571,17 @@
   font-weight: 700;
   color: #4338ca;
 }
+
+/* Students marked as not participating: the data is struck through, the buttons stay as they are. */
+.table tr.absentRow td:not(.buttonCell) {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
+.buttonCell {
+  white-space: nowrap;
+}
+
+.buttonCell button + button {
+  margin-left: 0.5rem;
+}

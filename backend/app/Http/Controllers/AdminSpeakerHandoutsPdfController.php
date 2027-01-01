@@ -70,17 +70,24 @@ class AdminSpeakerHandoutsPdfController extends Controller
             $tag = $topic->tag;
 
             // One list per presentation slot; empty where the speaker is not there.
-            $students = $slots->map(function (SlotOption $slot) use ($tag, $topic, $assignments) {
+            $attending = $slots->map(function (SlotOption $slot) use ($tag, $topic, $assignments) {
                 if (! $tag || ! in_array("in_person_{$slot->id}", $topic->selected_slots, true)) {
                     return [];
                 }
 
-                return $assignments->get("{$tag->id}-{$slot->id}", collect())
-                    ->map(fn (StudentAssignment $a) => $this->fullName($a->student)
-                        .($a->student->class ? " ({$a->student->class})" : ''))
-                    ->values()
-                    ->all();
-            })->all();
+                return $assignments->get("{$tag->id}-{$slot->id}", collect())->values()->all();
+            });
+
+            $students = $attending->map(fn (array $list) => array_map(
+                fn (StudentAssignment $a) => $this->fullName($a->student)
+                    .($a->student->class ? " ({$a->student->class})" : ''),
+                $list,
+            ))->all();
+            // Same shape as "students": true where the name is to be struck through.
+            $absent = $attending->map(fn (array $list) => array_map(
+                fn (StudentAssignment $a) => ! $a->student->is_participating,
+                $list,
+            ))->all();
 
             // The largest font size at which the longest entry still fits on one line.
             $widestAt10pt = collect($students)->flatten()
@@ -112,6 +119,7 @@ class AdminSpeakerHandoutsPdfController extends Controller
                 'roomMates' => $roomMates,
                 'roomMatesSize' => $roomMatesSize,
                 'students' => $students,
+                'absent' => $absent,
                 // Per presentation slot, whether the speaker offers it at all.
                 'offered' => $slots->map(fn (SlotOption $slot) => in_array("in_person_{$slot->id}", $topic->selected_slots, true))->all(),
                 'fitSize' => $fitSize,

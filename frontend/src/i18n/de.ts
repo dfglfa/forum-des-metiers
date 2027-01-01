@@ -232,6 +232,11 @@ export default {
   admin: {
     studentsOverview: 'Schüler',
     topicAssignment: 'Themenzuordnung',
+    studentParticipation: {
+      markAbsent: 'Als „nimmt nicht teil“ markieren',
+      markPresent: 'Nimmt wieder teil',
+      error: 'Teilnahmestatus konnte nicht gespeichert werden.',
+    },
     studentDelete: {
       deleteButton: 'Löschen',
       dialogTitle: '{{name}} wirklich löschen?',
