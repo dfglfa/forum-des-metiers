@@ -232,6 +232,10 @@ export default {
   admin: {
     studentsOverview: 'Élèves',
     topicAssignment: 'Attribution des sujets',
+    schedulePdf: {
+      button: 'Planning en PDF',
+      error: 'Impossible de créer le planning.',
+    },
     studentParticipation: {
       markAbsent: 'Marquer comme non participant',
       markPresent: 'Participe à nouveau',

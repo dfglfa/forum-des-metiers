@@ -232,6 +232,10 @@ export default {
   admin: {
     studentsOverview: 'Schüler',
     topicAssignment: 'Themenzuordnung',
+    schedulePdf: {
+      button: 'Zeitplan als PDF',
+      error: 'Zeitplan konnte nicht erstellt werden.',
+    },
     studentParticipation: {
       markAbsent: 'Als „nimmt nicht teil“ markieren',
       markPresent: 'Nimmt wieder teil',

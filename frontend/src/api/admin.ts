@@ -174,6 +174,11 @@ async function downloadBlob(path: string, fallbackName: string): Promise<void> {
   URL.revokeObjectURL(url)
 }
 
+/** Downloads the timetable of all students, sorted by class and name. */
+export function downloadStudentSchedulePdf(): Promise<void> {
+  return downloadBlob('/admin/students/schedule-pdf', 'schueler-zeitplan.pdf')
+}
+
 /** Downloads the speaker list as .xlsx (auth header required, so fetched as a blob). */
 export function downloadConsultantsExport(): Promise<void> {
   return downloadBlob('/admin/consultants/export', 'referenten.xlsx')

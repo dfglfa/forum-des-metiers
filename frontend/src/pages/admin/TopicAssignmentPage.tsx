@@ -1,6 +1,6 @@
 import { Fragment, Suspense, use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { assignRandomSelections, assignTopics, fetchAdminStudents } from '../../api/admin'
+import { assignRandomSelections, assignTopics, downloadStudentSchedulePdf, fetchAdminStudents } from '../../api/admin'
 import type { AdminStudent } from '../../api/admin'
 import { fetchConfig } from '../../api/config'
 import type { AppConfig } from '../../api/config'
@@ -78,6 +78,7 @@ function AssignmentTable({ dataPromise }: { dataPromise: Promise<[AdminStudent[]
   const [incomplete, setIncomplete] = useState(0)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pdfLoading, setPdfLoading] = useState(false)
   const { sorted, sortKey, direction, requestSort } = useSortableData<AdminStudent, StudentColumn>(students, {
     last_name: s => s.last_name,
     first_name: s => s.first_name,
@@ -113,6 +114,18 @@ function AssignmentTable({ dataPromise }: { dataPromise: Promise<[AdminStudent[]
     }
   }
 
+  async function handleSchedulePdf() {
+    setPdfLoading(true)
+    setError(null)
+    try {
+      await downloadStudentSchedulePdf()
+    } catch {
+      setError(t('admin.schedulePdf.error'))
+    } finally {
+      setPdfLoading(false)
+    }
+  }
+
   // Assigned topics that are not among the student's own choices get a column of their own.
   const otherTopics = (s: AdminStudent) =>
     s.assignments.filter(a => !s.tag_preferences.some(p => p.tag_id === a.tag_id))
@@ -129,6 +142,12 @@ function AssignmentTable({ dataPromise }: { dataPromise: Promise<[AdminStudent[]
     {incomplete > 0 && <p role="alert" className={styles.empty}>{t('admin.assignTopics.incomplete', { count: incomplete })}</p>}
     {config.current_phase === 'conference' && (
       <div className={styles.tableActions}>
+        {students.some(s => s.assignments.length > 0) && (
+          <button type="button" className={styles.secondaryBtn} onClick={handleSchedulePdf} disabled={pdfLoading} aria-busy={pdfLoading}>
+            {pdfLoading && <span className={styles.spinner} aria-hidden="true" />}
+            {t(pdfLoading ? 'admin.profilesPdfLoading' : 'admin.schedulePdf.button')}
+          </button>
+        )}
         <button className={styles.warningBtn} onClick={() => setConfirmRandom(true)}>
           {t('admin.randomSelections.button')}
         </button>

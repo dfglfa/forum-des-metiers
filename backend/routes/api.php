@@ -42,6 +42,7 @@ use App\Http\Controllers\ConsultantSessionController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\SlotOptionController;
 use App\Http\Controllers\AdminStudentParticipationController;
+use App\Http\Controllers\AdminStudentSchedulePdfController;
 use App\Http\Controllers\StudentScheduleController;
 use App\Http\Controllers\StudentSelectionController;
 use App\Http\Controllers\StudentTagController;
@@ -116,6 +117,7 @@ Route::prefix('admin')->middleware(['auth:sanctum', RequireAdmin::class])->group
     Route::get('students', [AdminController::class, 'students']);
     Route::delete('students/{id}', [AdminController::class, 'destroyStudent'])->whereNumber('id');
     Route::post('students/{id}/participation', [AdminStudentParticipationController::class, 'update'])->whereNumber('id');
+    Route::get('students/schedule-pdf', AdminStudentSchedulePdfController::class);
     Route::post('students/random-selections', [AdminController::class, 'assignRandomSelections']);
     Route::post('students/assignments', [AdminAssignmentController::class, 'store']);
     Route::post('students/import', [AdminStudentImportController::class, 'import']);
